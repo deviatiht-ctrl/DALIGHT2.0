@@ -1143,6 +1143,9 @@
             </div>
 
             <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="triggerProcessUnreadMessages()" id="btn-process-unread" style="font-size:0.78rem; display:inline-flex; align-items:center; gap:0.35rem; background:linear-gradient(135deg, #10b981, #059669); border-color:#059669; font-weight:700;" title="Eskane WhatsApp epi reponn tout mesaj kliyan ki poko li oswa ki poko reponn">
+                <i data-lucide="sparkles" style="width:13px;height:13px;"></i> 🔄 Analize &amp; Reponn Mesaj Ki Poko Li Yo
+              </button>
               <button class="btn btn-secondary btn-sm" onclick="fetchConciergeLeads(true)" id="btn-refresh-leads" style="font-size:0.78rem; display:inline-flex; align-items:center; gap:0.35rem;">
                 <i data-lucide="refresh-cw" style="width:13px;height:13px;"></i> Actualiser
               </button>
@@ -1441,11 +1444,11 @@
           <div id="ai-chat-messages" style="flex:1; overflow-y:auto; background:rgba(8,12,8,0.7); border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:1rem; display:flex; flex-direction:column; gap:0.85rem; margin-bottom:1rem;">
             <div style="display:flex; justify-content:center;">
               <span style="font-size:0.72rem; padding:0.2rem 0.6rem; border-radius:6px; background:rgba(212,175,55,0.12); color:var(--admin-accent); font-weight:600;">
-                Concierge Florence — DALIGHT (Ligne #3 WhatsApp Officielle)
+                Concierge IA — DALIGHT (Ligne #3 WhatsApp Officielle)
               </span>
             </div>
             <div style="align-self:flex-start; max-width:85%; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:12px 12px 12px 2px; padding:0.75rem 1rem; font-size:0.85rem; color:#FAF8F5; line-height:1.45;">
-              Bonjour et bienvenue chez *DALIGHT* !<br>Je suis Florence, votre hôtesse et Concierge. Écrivez-moi en Créole ou en Français pour toute question sur nos rituels de soin, nos tarifs détaillés ou notre adresse.
+              Bonjour et bienvenue chez *DALIGHT* !<br>Bienvenue dans votre sanctuaire de bien-être à Delmas 65. Écrivez-nous en Créole ou en Français pour toute question sur nos rituels de soin, nos tarifs détaillés ou notre adresse.
             </div>
           </div>
 
@@ -2834,7 +2837,7 @@
       // Loading bubble
       const loadingBubble = document.createElement('div');
       loadingBubble.style.cssText = "align-self:flex-start; max-width:85%; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:12px 12px 12px 2px; padding:0.6rem 1rem; font-size:0.82rem; color:var(--admin-text-muted);";
-      loadingBubble.innerHTML = '<span class="loading-spinner" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:0.4rem;"></span> Florence (Concierge DALIGHT) formule sa réponse...';
+      loadingBubble.innerHTML = '<span class="loading-spinner" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:0.4rem;"></span> Le Concierge DALIGHT formule sa réponse...';
       chatContainer.appendChild(loadingBubble);
       chatContainer.scrollTop = chatContainer.scrollHeight;
 
@@ -2858,10 +2861,15 @@
             "• *Massage relaxant Golden* (45 min) : 12 000 HTG — Inclus : Bain moussant, vin, plateau charcuterie, massage relaxant complet.";
         }
 
-        const systemPrompt = `Tu es Florence, l'hôte d'accueil et Concierge d'élite de 'DALIGHT' sur WhatsApp.
+        const haitiHour = (new Date().getUTCHours() - 5 + 24) % 24;
+        const isMorning = haitiHour >= 5 && haitiHour < 12;
+        const greetingGuide = isMorning ? "Bonjou (créole) / Bonjour (français)" : "Bonswa (créole) / Bonsoir (français)";
+
+        const systemPrompt = `Tu es le Concierge d'accueil officiel et attentionné de 'DALIGHT' sur WhatsApp (ne donne AUCUN prénom comme Florence, tu représentes directement la maison DALIGHT).
 Sanctuaire de bien-être, Head Spa et Massages à Delmas 65, Rue Durandisse #10, Port-au-Prince, Haïti.
 HORAIRES : TOUS LES JOURS (7j/7) de 07h00 à 17h00.
 TÉLÉPHONE / MONCASH / NATCASH : +509 4747-7221.
+SALUTATION SELON L'HEURE LOCALE EN HAÏTI : Actuellement c'est le ${isMorning ? 'matin' : 'soir/après-midi'}. Utilise impérativement : ${greetingGuide}. Ne confonds jamais bonjour et bonsoir !
 
 SERVICES & PRIX EN DIRECT DU SITE (AVEC DESCRIPTIONS) :
 ${servicesMenu}
@@ -3307,6 +3315,76 @@ DIRECTIVES :
       });
     }
 
+    async function triggerProcessUnreadMessages() {
+      const btn = document.getElementById('btn-process-unread');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner" style="width:12px;height:12px;display:inline-block;vertical-align:middle;margin-right:0.3rem;"></span> Analiz ap fèt sou WhatsApp...';
+      }
+
+      if (typeof showAdminToast === 'function') {
+        showAdminToast('info', '🔄 Analiz ap fèt sou liy WhatsApp DALIGHT (#3)... Mesaj ki poko jwenn repons yo ap trete.');
+      }
+
+      try {
+        const GATEWAY_URL = 'https://cvisual-whatsapp-gateway-e79p.onrender.com';
+        const API_KEY = 'cv_live_admin_6094ed1bf65bf0945706d3d7';
+
+        const res = await fetch(`${GATEWAY_URL}/api/v1/accounts/3/process-unread`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${API_KEY}`,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok && data.ok) {
+          const results = data.results || {};
+          const repliesSent = results.repliesSent || 0;
+          const unreadFound = results.unreadFound || 0;
+
+          let msg = `✅ Analiz fini ak siksè !`;
+          if (unreadFound === 0) {
+            msg += ` Pa gen okenn mesaj an reta ki te bezwen repons (tout kliyan te deja jwenn repons).`;
+          } else {
+            msg += ` ${unreadFound} mesaj jwenn, ${repliesSent} repons voye otomatikman.`;
+          }
+
+          if (typeof showAdminToast === 'function') {
+            showAdminToast('success', msg);
+          } else {
+            alert(msg);
+          }
+
+          if (typeof fetchConciergeLeads === 'function') {
+            fetchConciergeLeads(true);
+          }
+        } else {
+          const err = data.error || 'Erè pandan analiz mesaj yo sou sèvè a.';
+          if (typeof showAdminToast === 'function') {
+            showAdminToast('error', `❌ ${err}`);
+          } else {
+            alert(`Erè: ${err}`);
+          }
+        }
+      } catch (err) {
+        console.error('Trigger unread error:', err);
+        if (typeof showAdminToast === 'function') {
+          showAdminToast('error', `❌ Erè koneksyon ak sèvè: ${err.message}`);
+        } else {
+          alert(`Erè koneksyon: ${err.message}`);
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+      }
+    }
+
     // Expose handlers to global window for HTML inline event handlers
     window.saveGeminiConfig = saveGeminiConfig;
     window.toggleApiKeyVisibility = toggleApiKeyVisibility;
@@ -3315,6 +3393,7 @@ DIRECTIVES :
     window.previewCurrentPdf = previewCurrentPdf;
     window.deleteConciergePdf = deleteConciergePdf;
     window.fetchConciergeLeads = fetchConciergeLeads;
+    window.triggerProcessUnreadMessages = triggerProcessUnreadMessages;
     window.filterLeads = filterLeads;
     window.applyLeadsSearch = applyLeadsSearch;
     window.updateLeadStatus = updateLeadStatus;
