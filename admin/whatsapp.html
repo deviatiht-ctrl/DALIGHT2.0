@@ -1011,170 +1011,464 @@
         </div>
       </section>
 
-      <!-- TAB 5: CONCIERGE IA GEMINI -->
+      <!-- TAB 5: CONCIERGE IA GEMINI & SUIVI CONVERSATIONS -->
       <section id="tab-concierge-ai" style="display:none; margin-bottom: 2.5rem;">
-        <div style="display: grid; grid-template-columns: 1fr 1.15fr; gap: 1.5rem; align-items: start;">
+        
+        <!-- ROW 1: CONFIGURATION IA & CATALOGUE PDF -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.5rem; align-items: start; margin-bottom: 1.75rem;">
           
-          <!-- Left Column: Config & Knowledge Base -->
-          <div style="display:flex; flex-direction:column; gap:1.25rem;">
-            <!-- Config Card -->
-            <div class="glass-card" style="padding: 1.5rem;">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:0.75rem;">
-                <div>
-                  <h3 style="font-size:1.15rem; font-weight:700; color:#FAF8F5; margin:0; display:flex; align-items:center; gap:0.4rem;">
-                    <i data-lucide="sparkles" style="width:18px;height:18px;color:#4ade80;"></i> Configuration Gemini AI
-                  </h3>
-                  <span style="font-size:0.78rem; color:var(--admin-text-muted);">Intelligence Artificielle Gratuite Google Gemini 1.5 / 2.0 Flash</span>
-                </div>
-                <span class="status-badge confirmed" id="ai-status-badge">IA Active</span>
-              </div>
-
-              <div class="form-group" style="margin-bottom:1rem;">
-                <label style="font-size:0.82rem; font-weight:600; color:#FAF8F5; display:flex; justify-content:space-between;">
-                  <span>Clé API Google Gemini (Gratuite) :</span>
-                  <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color:var(--admin-accent); font-size:0.75rem; text-decoration:underline;">Obtenir une clé gratuite ↗</a>
-                </label>
-                <div style="display:flex; gap:0.5rem; margin-top:0.35rem;">
-                  <input type="password" id="gemini-api-key-input" class="form-input" placeholder="Clé Google Gemini (chargée depuis les paramètres)..." style="font-size:0.85rem; font-family:monospace;">
-                  <button class="btn btn-secondary btn-sm" onclick="toggleApiKeyVisibility()" style="padding:0.4rem 0.65rem;" title="Afficher/Masquer"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
-                </div>
-                <small style="color:var(--admin-text-muted); font-size:0.75rem; display:block; margin-top:0.3rem;">
-                  L'IA fonctionne également avec le moteur de compréhension contextuelle intégré même sans clé.
-                </small>
-              </div>
-
-              <div class="form-group" style="margin-bottom:1rem;">
-                <label style="font-size:0.82rem; font-weight:600; color:#FAF8F5;">
-                  Numéro WhatsApp DALIGHT de réception des alertes :
-                </label>
-                <input type="tel" id="ai-alert-phone" class="form-input" value="+509 4747-7221" style="font-size:0.85rem; margin-top:0.35rem;">
-                <small style="color:var(--admin-text-muted); font-size:0.75rem; display:block; margin-top:0.3rem;">
-                  L'équipe DALIGHT recevra immédiatement un message d'alerte avec le numéro et le message du client dès qu'une intention de réservation est détectée.
-                </small>
-              </div>
-
-              <div class="form-group" style="margin-bottom:1rem;">
-                <label class="toggle-switch" style="display:flex; align-items:center; gap:0.75rem; cursor:pointer;">
-                  <input type="checkbox" id="ai-autoreply-toggle" checked>
-                  <span class="toggle-slider"></span>
-                  <span style="font-size:0.85rem; color:#FAF8F5; font-weight:600;">Réponse automatique active sur Ligne #3 DALIGHT</span>
-                </label>
-              </div>
-
-              <div style="display:flex; gap:0.5rem;">
-                <button class="btn btn-primary btn-sm" onclick="saveGeminiConfig()" id="btn-save-gemini" style="flex:1; font-weight:600;">
-                  <i data-lucide="save"></i> Enregistrer la configuration
-                </button>
-              </div>
-            </div>
-
-            <!-- Knowledge Base Summary Card -->
-            <div class="glass-card" style="padding: 1.5rem;">
-              <h3 style="font-size:1.05rem; font-weight:700; color:#FAF8F5; margin:0 0 0.75rem 0; display:flex; align-items:center; gap:0.4rem;">
-                <i data-lucide="book-open" style="width:16px;height:16px;color:var(--admin-accent);"></i> Base de Connaissances Active de l'IA
-              </h3>
-              <div style="font-size:0.8rem; color:var(--admin-text-muted); line-height:1.5; display:grid; gap:0.5rem;">
-                <div style="background:rgba(255,255,255,0.02); padding:0.6rem 0.75rem; border-radius:8px; border:1px solid rgba(255,255,255,0.06);">
-                  <strong style="color:var(--admin-accent);">Compréhension Multilingue :</strong> Détecte à 100% le Créole Haïtien et le Français. Salue contextuellement selon l'heure (Bonswa / Bonjou).
-                </div>
-                <div style="background:rgba(255,255,255,0.02); padding:0.6rem 0.75rem; border-radius:8px; border:1px solid rgba(255,255,255,0.06);">
-                  <strong style="color:var(--admin-accent);">Tarifs &amp; Services :</strong> 🟢 Synchronisés EN DIRECT avec votre base de données Supabase (Head Spa Silver 5 000 HTG, Golden 7 000 HTG, Diamond 10 000 HTG, Dreadlocks 6 000 HTG, Massages...).
-                </div>
-                <div style="background:rgba(255,255,255,0.02); padding:0.6rem 0.75rem; border-radius:8px; border:1px solid rgba(255,255,255,0.06);">
-                  <strong style="color:var(--admin-accent);">Horaires d'Ouverture :</strong> Tous les jours (Lundi au Dimanche, 7j/7) de <strong>07h00 à 17h00</strong>. Delmas 65, Rue Durandisse #10.
-                </div>
-                <div style="background:rgba(255,255,255,0.02); padding:0.6rem 0.75rem; border-radius:8px; border:1px solid rgba(255,255,255,0.06);">
-                  <strong style="color:var(--admin-accent);">Politique Réservation :</strong> Lien officiel dalightbeauty.com + 50% d'acompte obligatoire (MonCash, NatCash, Virement).
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right Column: Interactive Chat Simulator -->
-          <div class="glass-card" style="padding: 1.5rem; display:flex; flex-direction:column; height: 680px;">
+          <!-- Column 1: Configuration IA & Alertes -->
+          <div class="glass-card" style="padding: 1.5rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:0.75rem;">
               <div>
                 <h3 style="font-size:1.15rem; font-weight:700; color:#FAF8F5; margin:0; display:flex; align-items:center; gap:0.4rem;">
-                  <i data-lucide="message-square" style="width:18px;height:18px;color:var(--admin-accent);"></i> Simulateur Concierge IA (WhatsApp)
+                  <i data-lucide="sparkles" style="width:18px;height:18px;color:#4ade80;"></i> Configuration Concierge IA
                 </h3>
-                <span style="font-size:0.78rem; color:var(--admin-text-muted);">Testez les questions en Créole ou en Français en temps réel</span>
+                <span style="font-size:0.78rem; color:var(--admin-text-muted);">Moteur Google Gemini Flash — Ton 100% Humain &amp; Chaleureux</span>
               </div>
-              <button class="btn btn-secondary btn-sm" onclick="clearAiChat()" style="font-size:0.75rem; padding:0.25rem 0.6rem;">Effacer</button>
+              <span class="status-badge confirmed" id="ai-status-badge">IA Active</span>
             </div>
 
-            <!-- Quick Prompt Pills -->
-            <div style="display:flex; gap:0.4rem; overflow-x:auto; padding-bottom:0.6rem; margin-bottom:0.6rem;">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="sendQuickPrompt('Bonswa, konbyen Head Spa koute ?')" style="font-size:0.75rem; white-space:nowrap;">
-                « Bonswa, konbyen Head Spa koute ? »
-              </button>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="sendQuickPrompt('Ki kote nou ye tanpri ?')" style="font-size:0.75rem; white-space:nowrap;">
-                « Ki kote nou ye ? »
-              </button>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="sendQuickPrompt('Bonjou, kijan poum fe yon randevou ?')" style="font-size:0.75rem; white-space:nowrap;">
-                « Kijan poum fe randevou ? »
-              </button>
+            <div class="form-group" style="margin-bottom:1rem;">
+              <label style="font-size:0.82rem; font-weight:600; color:#FAF8F5; display:flex; justify-content:space-between;">
+                <span>Clé API Google Gemini (Gratuite) :</span>
+                <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color:var(--admin-accent); font-size:0.75rem; text-decoration:underline;">Obtenir une clé gratuite ↗</a>
+              </label>
+              <div style="display:flex; gap:0.5rem; margin-top:0.35rem;">
+                <input type="password" id="gemini-api-key-input" class="form-input" placeholder="Clé Google Gemini..." style="font-size:0.85rem; font-family:monospace;">
+                <button class="btn btn-secondary btn-sm" onclick="toggleApiKeyVisibility()" style="padding:0.4rem 0.65rem;" title="Afficher/Masquer"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
+              <small style="color:var(--admin-text-muted); font-size:0.75rem; display:block; margin-top:0.3rem;">
+                Comprend à 100% le Créole et le Français. Ton humain, raffiné et sans formatage markdown robotique.
+              </small>
             </div>
 
-            <!-- Messages Window (WhatsApp Style) -->
-            <div id="ai-chat-messages" style="flex:1; overflow-y:auto; background:rgba(8,12,8,0.7); border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:1rem; display:flex; flex-direction:column; gap:0.85rem; margin-bottom:1rem;">
-              <div style="display:flex; justify-content:center;">
-                <span style="font-size:0.72rem; padding:0.2rem 0.6rem; border-radius:6px; background:rgba(212,175,55,0.12); color:var(--admin-accent); font-weight:600;">
-                  Concierge DALIGHT connecté sur Ligne #3 Dédiée
-                </span>
-              </div>
-              <div style="align-self:flex-start; max-width:85%; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:12px 12px 12px 2px; padding:0.75rem 1rem; font-size:0.85rem; color:#FAF8F5; line-height:1.45;">
-                Bonjour et bienvenue chez DALIGHT !<br>Je suis votre Concierge IA. Écrivez-moi en Créole ou en Français pour toute question sur nos soins, nos tarifs ou notre adresse.
-              </div>
+            <div class="form-group" style="margin-bottom:1rem;">
+              <label style="font-size:0.82rem; font-weight:600; color:#FAF8F5;">
+                Numéro WhatsApp DALIGHT de réception des alertes :
+              </label>
+              <input type="tel" id="ai-alert-phone" class="form-input" value="+509 4747-7221" style="font-size:0.85rem; margin-top:0.35rem;">
+              <small style="color:var(--admin-text-muted); font-size:0.75rem; display:block; margin-top:0.3rem;">
+                Alerte WhatsApp instantanée envoyée au salon dès qu'une intention de réservation ou un besoin de responsable est détecté.
+              </small>
             </div>
 
-            <!-- Input Bar -->
-            <div style="display:flex; gap:0.5rem; align-items:center;">
-              <input type="text" id="ai-chat-input" class="form-input" placeholder="Écrivez un message (ex: Bonswa, ki sèvis nou genyen ?)..." style="font-size:0.85rem; flex:1;" onkeydown="if(event.key==='Enter') sendAiChatMessage()">
-              <button class="btn btn-primary btn-sm" onclick="sendAiChatMessage()" id="btn-send-ai-chat" style="padding:0.6rem 1rem; font-weight:600; display:inline-flex; align-items:center; gap:0.35rem;">
-                <i data-lucide="send" style="width:15px;height:15px;"></i> Envoyer
-              </button>
+            <div class="form-group" style="margin-bottom:1.25rem;">
+              <label class="toggle-switch" style="display:flex; align-items:center; gap:0.75rem; cursor:pointer;">
+                <input type="checkbox" id="ai-autoreply-toggle" checked>
+                <span class="toggle-slider"></span>
+                <span style="font-size:0.85rem; color:#FAF8F5; font-weight:600;">Réponse automatique active sur Ligne #3 DALIGHT</span>
+              </label>
             </div>
 
-            <!-- Live Phone Dispatch Test -->
-            <div style="margin-top:0.75rem; padding-top:0.75rem; border-top:1px dashed rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
-              <div style="display:flex; align-items:center; gap:0.4rem; flex:1; min-width:220px;">
-                <span style="font-size:0.75rem; color:var(--admin-text-muted);">Tester sur WhatsApp réel :</span>
-                <input type="tel" id="ai-test-real-phone" class="form-input" placeholder="509 3844-1234" style="font-size:0.78rem; padding:0.35rem 0.6rem; max-width:140px;">
-              </div>
-              <button class="btn btn-secondary btn-sm" onclick="sendLastAiResponseToRealPhone()" style="font-size:0.75rem; display:inline-flex; align-items:center; gap:0.3rem;">
-                <i data-lucide="smartphone" style="width:13px;height:13px;"></i> Transmettre au téléphone
+            <div style="display:flex; gap:0.5rem;">
+              <button class="btn btn-primary btn-sm" onclick="saveGeminiConfig()" id="btn-save-gemini" style="flex:1; font-weight:600;">
+                <i data-lucide="save"></i> Enregistrer la configuration
               </button>
             </div>
           </div>
-        </div>
 
-        <!-- Live Alert Box for Detected Booking Intents -->
-        <div class="glass-card" style="padding: 1.5rem; margin-top: 1.5rem; border: 1px solid rgba(212,175,55,0.3); background: rgba(18,27,18,0.7);">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
-            <div style="display:flex; align-items:center; gap:0.6rem;">
-              <div style="width:36px; height:36px; border-radius:10px; background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.4); display:flex; align-items:center; justify-content:center; color:#f87171;">
-                <i data-lucide="bell-ring" style="width:18px;height:18px;"></i>
-              </div>
+          <!-- Column 2: Grille Tarifaire / Catalogue PDF -->
+          <div class="glass-card" style="padding: 1.5rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:0.75rem;">
               <div>
-                <h3 style="font-size:1.1rem; font-weight:700; color:#FAF8F5; margin:0;">
-                  Alertes &amp; Intentions de Réservation en Direct
+                <h3 style="font-size:1.15rem; font-weight:700; color:#FAF8F5; margin:0; display:flex; align-items:center; gap:0.4rem;">
+                  <i data-lucide="file-text" style="width:18px;height:18px;color:var(--admin-accent);"></i> Catalogue &amp; Grille Tarifaire (PDF)
                 </h3>
-                <span style="font-size:0.75rem; color:var(--admin-text-muted);">
-                  Notification automatique transmise au numéro DALIGHT (+509 4747-7221) dès qu'un client veut réserver
+                <span style="font-size:0.78rem; color:var(--admin-text-muted);">Document officiel transmis sur WhatsApp avec les prix</span>
+              </div>
+              <span class="status-badge" id="pdf-status-badge" style="background:rgba(212,175,55,0.15); color:var(--admin-accent); border:1px solid rgba(212,175,55,0.3);">Vérification...</span>
+            </div>
+
+            <p style="font-size:0.82rem; color:var(--admin-text-muted); margin:0 0 1rem 0; line-height:1.45;">
+              Chargez ici le PDF de la liste de prix et des forfaits de soins. L'IA Concierge l'enverra directement par WhatsApp dès qu'un client s'informe sur les prix ou les services.
+            </p>
+
+            <div class="form-group" style="margin-bottom:0.85rem;">
+              <label style="font-size:0.82rem; font-weight:600; color:#FAF8F5;">Sélectionner un fichier PDF (max 10 Mo) :</label>
+              <input type="file" id="concierge-pdf-file-input" accept="application/pdf" class="form-input" style="font-size:0.8rem; margin-top:0.35rem; padding:0.4rem 0.6rem;">
+            </div>
+
+            <div class="form-group" style="margin-bottom:0.85rem;">
+              <label style="font-size:0.82rem; font-weight:600; color:#FAF8F5;">Ou saisir un lien URL public du PDF :</label>
+              <input type="url" id="concierge-pdf-url-input" class="form-input" placeholder="https://dalightbeauty.com/assets/pdf/tarifs.pdf" style="font-size:0.85rem; margin-top:0.35rem;">
+            </div>
+
+            <div class="form-group" style="margin-bottom:1rem;">
+              <label class="toggle-switch" style="display:flex; align-items:center; gap:0.75rem; cursor:pointer;">
+                <input type="checkbox" id="pdf-auto-send-toggle" checked>
+                <span class="toggle-slider"></span>
+                <span style="font-size:0.82rem; color:#FAF8F5; font-weight:600;">Envoi automatique du PDF lors des demandes de tarifs</span>
+              </label>
+            </div>
+
+            <!-- PDF Info Display -->
+            <div id="pdf-info-box" style="display:none; background:rgba(255,255,255,0.03); border:1px solid rgba(212,175,55,0.25); border-radius:8px; padding:0.65rem 0.85rem; margin-bottom:1rem; font-size:0.8rem; color:#FAF8F5;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:600; color:var(--admin-accent); display:flex; align-items:center; gap:0.35rem;">
+                  <i data-lucide="check-circle-2" style="width:14px;height:14px;color:#4ade80;"></i>
+                  <span id="pdf-loaded-name">Nom_du_fichier.pdf</span>
                 </span>
+                <span style="font-size:0.72rem; color:var(--admin-text-muted);" id="pdf-loaded-date">Mis à jour</span>
               </div>
             </div>
-            <span class="status-badge confirmed" style="background:rgba(239,68,68,0.15); color:#f87171; border:1px solid rgba(239,68,68,0.3); font-weight:700;">
-              Surveillance Active 24/7
-            </span>
-          </div>
 
-          <div id="ai-booking-alerts-list" style="display:grid; gap:0.75rem;">
-            <div style="text-align:center; padding:1.5rem; color:var(--admin-text-muted); font-size:0.85rem; border:1px dashed rgba(255,255,255,0.08); border-radius:10px;">
-              Les messages exprimant une intention de réservation apparaîtront ici et seront instantanément alertés sur le WhatsApp officiel DALIGHT.
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="saveConciergePdfConfig()" id="btn-save-pdf" style="flex:1; min-width:130px; font-weight:600;">
+                <i data-lucide="upload-cloud"></i> Enregistrer le PDF
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="previewCurrentPdf()" id="btn-preview-pdf" style="display:inline-flex; align-items:center; gap:0.3rem;">
+                <i data-lucide="eye"></i> Voir le PDF
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="deleteConciergePdf()" id="btn-delete-pdf" style="color:#f87171;" title="Supprimer">
+                <i data-lucide="trash-2"></i>
+              </button>
             </div>
           </div>
         </div>
+
+        <!-- ROW 2: GESTIONNAIRE DES CONVERSATIONS & RÉSERVATIONS (LEADS CRM) -->
+        <div class="glass-card" style="padding: 1.5rem; margin-bottom: 1.75rem; border: 1px solid rgba(212,175,55,0.3); background: rgba(14,20,14,0.85);">
+          
+          <!-- Header & KPIs -->
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; flex-wrap:wrap; gap:1rem; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:1rem;">
+            <div>
+              <h3 style="font-size:1.25rem; font-weight:700; color:#FAF8F5; margin:0 0 0.25rem 0; display:flex; align-items:center; gap:0.5rem;">
+                <i data-lucide="users" style="width:20px;height:20px;color:var(--admin-accent);"></i>
+                Suivi des Conversations &amp; Réservations WhatsApp
+              </h3>
+              <p style="font-size:0.8rem; color:var(--admin-text-muted); margin:0;">
+                Numéros enregistrés automatiquement — Suivi en direct des clients, réservations en attente et relais responsable.
+              </p>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="fetchConciergeLeads(true)" id="btn-refresh-leads" style="font-size:0.78rem; display:inline-flex; align-items:center; gap:0.35rem;">
+                <i data-lucide="refresh-cw" style="width:13px;height:13px;"></i> Actualiser
+              </button>
+              <span class="status-badge" style="background:rgba(74,222,128,0.15); border:1px solid rgba(74,222,128,0.35); color:#4ade80; font-size:0.75rem;">
+                <span class="pulse-dot" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#4ade80;margin-right:4px;"></span>
+                Synchronisation Live Active
+              </span>
+            </div>
+          </div>
+
+          <!-- KPI Mini Cards -->
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem;">
+            <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:0.85rem 1rem;">
+              <div style="font-size:0.72rem; text-transform:uppercase; color:var(--admin-text-muted); letter-spacing:0.05em;">Total Contacts</div>
+              <div style="font-size:1.6rem; font-weight:700; color:#FAF8F5; font-family:'Outfit',sans-serif;" id="kpi-total-leads">0</div>
+              <div style="font-size:0.72rem; color:var(--admin-accent);">Numéros enregistrés</div>
+            </div>
+
+            <div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.25); border-radius:10px; padding:0.85rem 1rem;">
+              <div style="font-size:0.72rem; text-transform:uppercase; color:#fca5a5; letter-spacing:0.05em;">En Attente Responsab</div>
+              <div style="font-size:1.6rem; font-weight:700; color:#f87171; font-family:'Outfit',sans-serif;" id="kpi-attente-leads">0</div>
+              <div style="font-size:0.72rem; color:#f87171;">À traiter en priorité</div>
+            </div>
+
+            <div style="background:rgba(212,175,55,0.08); border:1px solid rgba(212,175,55,0.25); border-radius:10px; padding:0.85rem 1rem;">
+              <div style="font-size:0.72rem; text-transform:uppercase; color:#fde047; letter-spacing:0.05em;">Rezèvasyon ap Fèt</div>
+              <div style="font-size:1.6rem; font-weight:700; color:var(--admin-accent); font-family:'Outfit',sans-serif;" id="kpi-reservation-leads">0</div>
+              <div style="font-size:0.72rem; color:var(--admin-accent);">Créneaux demandés</div>
+            </div>
+
+            <div style="background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.25); border-radius:10px; padding:0.85rem 1rem;">
+              <div style="font-size:0.72rem; text-transform:uppercase; color:#93c5fd; letter-spacing:0.05em;">IA ap Diskite</div>
+              <div style="font-size:1.6rem; font-weight:700; color:#60a5fa; font-family:'Outfit',sans-serif;" id="kpi-ia-leads">0</div>
+              <div style="font-size:0.72rem; color:#93c5fd;">En cours d'échange</div>
+            </div>
+
+            <div style="background:rgba(74,222,128,0.08); border:1px solid rgba(74,222,128,0.25); border-radius:10px; padding:0.85rem 1rem;">
+              <div style="font-size:0.72rem; text-transform:uppercase; color:#86efac; letter-spacing:0.05em;">Fenk Ekri</div>
+              <div style="font-size:1.6rem; font-weight:700; color:#4ade80; font-family:'Outfit',sans-serif;" id="kpi-fenk-leads">0</div>
+              <div style="font-size:0.72rem; color:#86efac;">Nouveaux arrivants</div>
+            </div>
+          </div>
+
+          <!-- Filter Tabs & Search Bar -->
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1rem; flex-wrap:wrap;">
+            <!-- Filter Pills -->
+            <div style="display:flex; gap:0.4rem; overflow-x:auto; padding-bottom:0.25rem;">
+              <button class="btn btn-sm btn-secondary lead-filter-btn active" data-filter="all" onclick="filterLeads('all')" style="font-size:0.75rem; border-radius:999px;">
+                Tout (<span id="filter-cnt-all">0</span>)
+              </button>
+              <button class="btn btn-sm btn-secondary lead-filter-btn" data-filter="en_attente_responsable" onclick="filterLeads('en_attente_responsable')" style="font-size:0.75rem; border-radius:999px; color:#f87171;">
+                🔴 En Attente Responsab (<span id="filter-cnt-attente">0</span>)
+              </button>
+              <button class="btn btn-sm btn-secondary lead-filter-btn" data-filter="reservation_en_cours" onclick="filterLeads('reservation_en_cours')" style="font-size:0.75rem; border-radius:999px; color:var(--admin-accent);">
+                🟡 Rezèvasyon ap Fèt (<span id="filter-cnt-res">0</span>)
+              </button>
+              <button class="btn btn-sm btn-secondary lead-filter-btn" data-filter="fenk_ekri" onclick="filterLeads('fenk_ekri')" style="font-size:0.75rem; border-radius:999px; color:#4ade80;">
+                ✉️ Fenk Ekri (<span id="filter-cnt-fenk">0</span>)
+              </button>
+              <button class="btn btn-sm btn-secondary lead-filter-btn" data-filter="ia_en_cours" onclick="filterLeads('ia_en_cours')" style="font-size:0.75rem; border-radius:999px; color:#60a5fa;">
+                🔵 IA ap Diskite (<span id="filter-cnt-ia">0</span>)
+              </button>
+            </div>
+
+            <!-- Search input -->
+            <div style="min-width:220px; flex:1; max-width:320px;">
+              <input type="text" id="leads-search-input" class="form-input" placeholder="Rechercher numéro, nom..." style="font-size:0.8rem; padding:0.35rem 0.75rem;" oninput="applyLeadsSearch()">
+            </div>
+          </div>
+
+          <!-- Leads Table Container -->
+          <div style="overflow-x:auto; border:1px solid rgba(255,255,255,0.06); border-radius:10px;">
+            <table style="width:100%; border-collapse:collapse; font-size:0.82rem; text-align:left;">
+              <thead>
+                <tr style="background:rgba(255,255,255,0.04); border-bottom:1px solid rgba(255,255,255,0.08); color:var(--admin-text-muted); font-size:0.74rem; text-transform:uppercase;">
+                  <th style="padding:0.75rem 1rem;">Client / Téléphone</th>
+                  <th style="padding:0.75rem 1rem;">Statut</th>
+                  <th style="padding:0.75rem 1rem;">Dernier Message Client</th>
+                  <th style="padding:0.75rem 1rem;">Dernière Réponse IA</th>
+                  <th style="padding:0.75rem 1rem;">Date / Heure</th>
+                  <th style="padding:0.75rem 1rem; text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="leads-table-body">
+                <tr>
+                  <td colspan="6" style="padding:2rem; text-align:center; color:var(--admin-text-muted);">
+                    Chargement des conversations WhatsApp...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ROW 2.5: GESTIONNAIRE DES LISTES & CONTACTS WHATSAPP POUR LE TÉLÉPHONE -->
+        <div class="glass-card" style="padding: 1.5rem; margin-bottom: 1.75rem; border: 1px solid rgba(74,222,128,0.3); background: rgba(14,24,18,0.85);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; flex-wrap:wrap; gap:0.75rem; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:1rem;">
+            <div>
+              <h3 style="font-size:1.2rem; font-weight:700; color:#FAF8F5; margin:0 0 0.25rem 0; display:flex; align-items:center; gap:0.5rem;">
+                <i data-lucide="contact-2" style="width:20px;height:20px;color:#4ade80;"></i>
+                Enregistrement des Contacts &amp; Listes WhatsApp sur le Téléphone
+              </h3>
+              <p style="font-size:0.8rem; color:var(--admin-text-muted); margin:0;">
+                Comme l'IA a accès à la ligne WhatsApp (+509 4747-7221), transmettez et enregistrez les contacts directement dans le carnet d'adresses et créez vos listes de diffusion.
+              </p>
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+              <button class="btn btn-primary btn-sm" onclick="sendContactListToWhatsAppPhone('all')" style="background:linear-gradient(135deg,#25D366,#128C7E); border:none; font-weight:600; font-size:0.8rem; display:inline-flex; align-items:center; gap:0.4rem;">
+                <i data-lucide="smartphone"></i> Voye Tout Kontak yo sou WhatsApp Salon an
+              </button>
+            </div>
+          </div>
+
+          <!-- Cards des 4 Listes Clés -->
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+            
+            <!-- List 1: Rezèvasyon -->
+            <div style="background:rgba(212,175,55,0.08); border:1px solid rgba(212,175,55,0.3); border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; gap:1rem;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                  <span style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:var(--admin-accent); letter-spacing:0.05em;">🟡 LIS REZÈVASYON</span>
+                  <span class="badge" style="background:rgba(212,175,55,0.2); color:var(--admin-accent); font-weight:700; font-size:0.8rem;" id="vcf-cnt-res">0 kliyan</span>
+                </div>
+                <p style="font-size:0.8rem; color:#FAF8F5; margin:0; line-height:1.45;">
+                  Kliyan ki eksprime entansyon pou pran randevou pou yon swen (Head Spa, Masaj, elatriye).
+                </p>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:0.4rem;">
+                <button class="btn btn-sm" onclick="sendContactListToWhatsAppPhone('reservation_en_cours')" style="background:rgba(212,175,55,0.2); border:1px solid rgba(212,175,55,0.4); color:var(--admin-accent); font-weight:600; font-size:0.75rem; display:inline-flex; align-items:center; justify-content:center; gap:0.35rem;">
+                  <i data-lucide="send"></i> Voye sou WhatsApp (+509 4747-7221)
+                </button>
+                <div style="display:flex; gap:0.4rem;">
+                  <button class="btn btn-secondary btn-sm" onclick="downloadContactListVcf('reservation_en_cours')" style="flex:1; font-size:0.72rem;">
+                    📥 Telechaje .VCF
+                  </button>
+                  <button class="btn btn-secondary btn-sm" onclick="copyBroadcastNumbers('reservation_en_cours')" style="flex:1; font-size:0.72rem;">
+                    📋 Kopye Nimewo
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- List 2: En Attente Responsab -->
+            <div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.3); border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; gap:1rem;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                  <span style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:#f87171; letter-spacing:0.05em;">🔴 EN ATTENTE RESPONSAB</span>
+                  <span class="badge" style="background:rgba(239,68,68,0.2); color:#f87171; font-weight:700; font-size:0.8rem;" id="vcf-cnt-attente">0 kliyan</span>
+                </div>
+                <p style="font-size:0.8rem; color:#FAF8F5; margin:0; line-height:1.45;">
+                  Kliyan ki mande pou pale ak yon responsab oswa ki poze kesyon espesyal.
+                </p>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:0.4rem;">
+                <button class="btn btn-sm" onclick="sendContactListToWhatsAppPhone('en_attente_responsable')" style="background:rgba(239,68,68,0.2); border:1px solid rgba(239,68,68,0.4); color:#f87171; font-weight:600; font-size:0.75rem; display:inline-flex; align-items:center; justify-content:center; gap:0.35rem;">
+                  <i data-lucide="send"></i> Voye sou WhatsApp (+509 4747-7221)
+                </button>
+                <div style="display:flex; gap:0.4rem;">
+                  <button class="btn btn-secondary btn-sm" onclick="downloadContactListVcf('en_attente_responsable')" style="flex:1; font-size:0.72rem;">
+                    📥 Telechaje .VCF
+                  </button>
+                  <button class="btn btn-secondary btn-sm" onclick="copyBroadcastNumbers('en_attente_responsable')" style="flex:1; font-size:0.72rem;">
+                    📋 Kopye Nimewo
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- List 3: Fenk Ekri / Nouvo Kliyan -->
+            <div style="background:rgba(74,222,128,0.08); border:1px solid rgba(74,222,128,0.3); border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; gap:1rem;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                  <span style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:#4ade80; letter-spacing:0.05em;">✉️ FENK EKRI (NOUVO)</span>
+                  <span class="badge" style="background:rgba(74,222,128,0.2); color:#4ade80; font-weight:700; font-size:0.8rem;" id="vcf-cnt-fenk">0 kliyan</span>
+                </div>
+                <p style="font-size:0.8rem; color:#FAF8F5; margin:0; line-height:1.45;">
+                  Nouvo kontak ki fenk ekri pou premye fwa sou WhatsApp DALIGHT la.
+                </p>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:0.4rem;">
+                <button class="btn btn-sm" onclick="sendContactListToWhatsAppPhone('fenk_ekri')" style="background:rgba(74,222,128,0.2); border:1px solid rgba(74,222,128,0.4); color:#4ade80; font-weight:600; font-size:0.75rem; display:inline-flex; align-items:center; justify-content:center; gap:0.35rem;">
+                  <i data-lucide="send"></i> Voye sou WhatsApp (+509 4747-7221)
+                </button>
+                <div style="display:flex; gap:0.4rem;">
+                  <button class="btn btn-secondary btn-sm" onclick="downloadContactListVcf('fenk_ekri')" style="flex:1; font-size:0.72rem;">
+                    📥 Telechaje .VCF
+                  </button>
+                  <button class="btn btn-secondary btn-sm" onclick="copyBroadcastNumbers('fenk_ekri')" style="flex:1; font-size:0.72rem;">
+                    📋 Kopye Nimewo
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- List 4: Tout Kontak yo ansanm -->
+            <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; gap:1rem;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                  <span style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:#FAF8F5; letter-spacing:0.05em;">👥 TOUT KONTAK YO</span>
+                  <span class="badge" style="background:rgba(255,255,255,0.15); color:#FAF8F5; font-weight:700; font-size:0.8rem;" id="vcf-cnt-all">0 kliyan</span>
+                </div>
+                <p style="font-size:0.8rem; color:#FAF8F5; margin:0; line-height:1.45;">
+                  Tout nimewo ki anrejistre yo kèlkeswa estati yo, klase pa etikèt ak non yo.
+                </p>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:0.4rem;">
+                <button class="btn btn-sm" onclick="sendContactListToWhatsAppPhone('all')" style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25); color:#FAF8F5; font-weight:600; font-size:0.75rem; display:inline-flex; align-items:center; justify-content:center; gap:0.35rem;">
+                  <i data-lucide="send"></i> Voye sou WhatsApp (+509 4747-7221)
+                </button>
+                <div style="display:flex; gap:0.4rem;">
+                  <button class="btn btn-secondary btn-sm" onclick="downloadContactListVcf('all')" style="flex:1; font-size:0.72rem;">
+                    📥 Telechaje .VCF
+                  </button>
+                  <button class="btn btn-secondary btn-sm" onclick="copyBroadcastNumbers('all')" style="flex:1; font-size:0.72rem;">
+                    📋 Kopye Nimewo
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- POUSE MESAJ AN MAS DIRECT (PUSH BROADCAST) SANS TELEFÒN MANUEL -->
+          <div style="background:rgba(212,175,55,0.06); border:1px solid rgba(212,175,55,0.25); border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; gap:0.85rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <div style="width:32px; height:32px; border-radius:8px; background:rgba(212,175,55,0.2); display:flex; align-items:center; justify-content:center; color:var(--admin-accent);">
+                  <i data-lucide="zap" style="width:18px;height:18px;"></i>
+                </div>
+                <div>
+                  <h4 style="margin:0; font-size:0.95rem; font-weight:700; color:#FAF8F5;">Pouse Mesaj an Mas Dirèk sou WhatsApp (Broadcast Push)</h4>
+                  <span style="font-size:0.75rem; color:var(--admin-text-muted);">Voye yon mesaj bay tout moun ki nan yon lis an menm tan san w pa bezwen anrejistre nimewo yo nan telefòn ou</span>
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <label style="font-size:0.78rem; color:var(--admin-text-muted); font-weight:600;">Chwazi Lis la :</label>
+                <select id="broadcast-list-select" class="form-input" style="font-size:0.8rem; padding:0.35rem 0.6rem; min-width:180px;">
+                  <option value="fenk_ekri">🟡 Nouvo Kliyan (Fenk Ekri)</option>
+                  <option value="reservation_en_cours">🟢 Rezèvasyon ki ap fèt</option>
+                  <option value="en_attente_responsable">🔴 Kliyan En Attente</option>
+                  <option value="all" selected>👥 Tout Kontak yo ansanm</option>
+                </select>
+              </div>
+            </div>
+
+            <textarea id="broadcast-message-text" class="form-input" rows="3" placeholder="Tape mesaj ou vle pouse bay tout kliyan ki nan lis sa a (egzanp: Bonswa ! DALIGHT ap enfòme w sou nouvo pake swen espesyal nou yo...)" style="font-size:0.85rem; width:100%; resize:vertical;"></textarea>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+              <span style="font-size:0.75rem; color:#a1a1aa;">
+                ⚡ Mesaj yo ap distribye otomatikman a travay Liy #3 DALIGHT (+509 4747-7221) avèk pwoteksyon anti-ban Meta.
+              </span>
+              <button class="btn btn-primary btn-sm" id="btn-push-broadcast" onclick="pushBroadcastFromBrowser()" style="padding:0.5rem 1.25rem; font-weight:700; font-size:0.82rem; display:inline-flex; align-items:center; gap:0.4rem;">
+                <i data-lucide="zap" style="width:15px;height:15px;"></i> Pouse Mesaj la Kounye a sou Tout Lis la
+              </button>
+            </div>
+          </div>
+
+          <!-- Guide Pratique WhatsApp -->
+          <div style="background:rgba(0,0,0,0.3); border-radius:10px; padding:0.85rem 1rem; border:1px dashed rgba(255,255,255,0.1); font-size:0.78rem; color:var(--admin-text-muted); line-height:1.5;">
+            <strong style="color:var(--admin-accent);">💡 Kòman pou w kreye lis yo sou telefòn WhatsApp ou si w vle :</strong><br>
+            1. Klike sou <strong>« Voye sou WhatsApp »</strong> : Sistèm lan ap voye fichye <code>.vcf</code> la dirèkteman sou WhatsApp DALIGHT la (+509 4747-7221).<br>
+            2. Louvri mesaj la sou telefòn ou, klike sou fichye a epi peze <strong>« Enregistrer tout / Enpòte kontak »</strong>. Tout nimewo yo ap anrejistre ak tag yo (egzanp: <code>[DALIGHT-REZÈV] Marie</code>).<br>
+            3. Nan WhatsApp Business, ou ka tou itilize <strong>Étiquettes (Labels)</strong> sou konvèsasyon yo menm si nimewo yo poko anrejistre !
+          </div>
+        </div>
+
+        <!-- ROW 3: SIMULATEUR CONCIERGE IA (TEST EN DIRECT) -->
+        <div class="glass-card" style="padding: 1.5rem; display:flex; flex-direction:column; height: 640px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:0.75rem;">
+            <div>
+              <h3 style="font-size:1.15rem; font-weight:700; color:#FAF8F5; margin:0; display:flex; align-items:center; gap:0.4rem;">
+                <i data-lucide="message-square" style="width:18px;height:18px;color:var(--admin-accent);"></i> Simulateur Concierge IA (WhatsApp)
+              </h3>
+              <span style="font-size:0.78rem; color:var(--admin-text-muted);">Testez en direct les questions en Créole et Français avec les descriptions détaillées</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="clearAiChat()" style="font-size:0.75rem; padding:0.25rem 0.6rem;">Effacer</button>
+          </div>
+
+          <!-- Quick Prompt Pills -->
+          <div style="display:flex; gap:0.4rem; overflow-x:auto; padding-bottom:0.6rem; margin-bottom:0.6rem;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="sendQuickPrompt('Bonswa, konbyen sa koute pou head spa a ?')" style="font-size:0.75rem; white-space:nowrap;">
+              « Bonswa, konbyen Head Spa koute ? »
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="sendQuickPrompt('Ki sèvis nou genyen epi ki kote nou ye ?')" style="font-size:0.75rem; white-space:nowrap;">
+              « Ki sèvis nou genyen ? »
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="sendQuickPrompt('Eske nou fè transplantasyon cheve ?')" style="font-size:0.75rem; white-space:nowrap;">
+              « Kesyon inconnue / Responsable »
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="sendQuickPrompt('Mwen ta renmen fè yon randevou pou demen 10h pou Golden Head Spa')" style="font-size:0.75rem; white-space:nowrap;">
+              « Randevou pou demen 10h »
+            </button>
+          </div>
+
+          <!-- Messages Window (WhatsApp Style) -->
+          <div id="ai-chat-messages" style="flex:1; overflow-y:auto; background:rgba(8,12,8,0.7); border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:1rem; display:flex; flex-direction:column; gap:0.85rem; margin-bottom:1rem;">
+            <div style="display:flex; justify-content:center;">
+              <span style="font-size:0.72rem; padding:0.2rem 0.6rem; border-radius:6px; background:rgba(212,175,55,0.12); color:var(--admin-accent); font-weight:600;">
+                Concierge Florence — DALIGHT (Ligne #3 WhatsApp Officielle)
+              </span>
+            </div>
+            <div style="align-self:flex-start; max-width:85%; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:12px 12px 12px 2px; padding:0.75rem 1rem; font-size:0.85rem; color:#FAF8F5; line-height:1.45;">
+              Bonjour et bienvenue chez *DALIGHT* !<br>Je suis Florence, votre hôtesse et Concierge. Écrivez-moi en Créole ou en Français pour toute question sur nos rituels de soin, nos tarifs détaillés ou notre adresse.
+            </div>
+          </div>
+
+          <!-- Input Bar -->
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <input type="text" id="ai-chat-input" class="form-input" placeholder="Écrivez un message (ex: Bonswa, ki forfè masaj nou genyen ?)..." style="font-size:0.85rem; flex:1;" onkeydown="if(event.key==='Enter') sendAiChatMessage()">
+            <button class="btn btn-primary btn-sm" onclick="sendAiChatMessage()" id="btn-send-ai-chat" style="padding:0.6rem 1rem; font-weight:600; display:inline-flex; align-items:center; gap:0.35rem;">
+              <i data-lucide="send" style="width:15px;height:15px;"></i> Envoyer
+            </button>
+          </div>
+
+          <!-- Live Phone Dispatch Test -->
+          <div style="margin-top:0.75rem; padding-top:0.75rem; border-top:1px dashed rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:0.4rem; flex:1; min-width:220px;">
+              <span style="font-size:0.75rem; color:var(--admin-text-muted);">Transmettre la réponse sur un vrai WhatsApp :</span>
+              <input type="tel" id="ai-test-real-phone" class="form-input" placeholder="509 3844-1234" style="font-size:0.78rem; padding:0.35rem 0.6rem; max-width:140px;">
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="sendLastAiResponseToRealPhone()" style="font-size:0.75rem; display:inline-flex; align-items:center; gap:0.3rem;">
+              <i data-lucide="smartphone" style="width:13px;height:13px;"></i> Envoyer sur le téléphone
+            </button>
+          </div>
+        </div>
+
       </section>
 
     </div>
@@ -2038,6 +2332,409 @@
       }
     }
 
+    // ============================================
+    // GESTION DU CATALOGUE & GRILLE TARIFAIRE PDF
+    // ============================================
+    let currentConciergePdf = null;
+
+    async function loadConciergePdfConfig() {
+      const badge = document.getElementById('pdf-status-badge');
+      const infoBox = document.getElementById('pdf-info-box');
+      const nameEl = document.getElementById('pdf-loaded-name');
+      const dateEl = document.getElementById('pdf-loaded-date');
+      const toggle = document.getElementById('pdf-auto-send-toggle');
+      const urlInput = document.getElementById('concierge-pdf-url-input');
+
+      try {
+        const sb = window.supabaseClient || window.dalightAdminSupabase || window.adminCore?.supabase;
+        if (!sb) return;
+        const { data } = await sb.from('settings').select('*').eq('key', 'concierge_price_pdf').maybeSingle();
+        if (data && data.value) {
+          let val = data.value;
+          if (typeof val === 'string') {
+            try { val = JSON.parse(val); } catch(e){}
+          }
+          currentConciergePdf = val;
+          if (badge) {
+            badge.textContent = 'PDF Configuré ✓';
+            badge.style.background = 'rgba(74,222,128,0.15)';
+            badge.style.color = '#4ade80';
+            badge.style.borderColor = 'rgba(74,222,128,0.35)';
+          }
+          if (infoBox) infoBox.style.display = 'block';
+          if (nameEl) nameEl.textContent = val.file_name || 'Grille_Tarifaire_DALIGHT.pdf';
+          if (dateEl) {
+            const d = val.updated_at ? new Date(val.updated_at) : new Date();
+            dateEl.textContent = 'Mis à jour le ' + d.toLocaleDateString('fr-FR');
+          }
+          if (toggle) toggle.checked = val.auto_send_on_pricing !== false;
+          if (urlInput && val.pdf_url) urlInput.value = val.pdf_url;
+        } else {
+          if (badge) {
+            badge.textContent = 'Aucun PDF';
+            badge.style.background = 'rgba(255,255,255,0.05)';
+            badge.style.color = 'var(--admin-text-muted)';
+            badge.style.borderColor = 'rgba(255,255,255,0.1)';
+          }
+          if (infoBox) infoBox.style.display = 'none';
+        }
+      } catch(e) {
+        console.warn('Could not load concierge pdf config:', e);
+      }
+    }
+
+    async function saveConciergePdfConfig() {
+      const fileInput = document.getElementById('concierge-pdf-file-input');
+      const urlInput = document.getElementById('concierge-pdf-url-input');
+      const autoSend = document.getElementById('pdf-auto-send-toggle').checked;
+      const btn = document.getElementById('btn-save-pdf');
+
+      btn.disabled = true;
+      btn.textContent = 'Enregistrement en cours...';
+
+      try {
+        const sb = window.supabaseClient || window.dalightAdminSupabase || window.adminCore?.supabase;
+        if (!sb) throw new Error('Supabase indisponible');
+
+        let fileName = currentConciergePdf?.file_name || 'DALIGHT_Grille_Tarifaire_Services.pdf';
+        let base64Data = currentConciergePdf?.pdf_base64 || null;
+        let urlData = urlInput ? urlInput.value.trim() : (currentConciergePdf?.pdf_url || '');
+
+        if (fileInput && fileInput.files && fileInput.files[0]) {
+          const file = fileInput.files[0];
+          fileName = file.name;
+          base64Data = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(',')[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+        }
+
+        if (!base64Data && !urlData) {
+          alert('Veuillez sélectionner un fichier PDF ou saisir un lien URL.');
+          return;
+        }
+
+        const payload = {
+          file_name: fileName,
+          pdf_base64: base64Data,
+          pdf_url: urlData,
+          auto_send_on_pricing: autoSend,
+          updated_at: new Date().toISOString()
+        };
+
+        const { error } = await sb.from('settings').upsert({
+          id: 'concierge_price_pdf',
+          key: 'concierge_price_pdf',
+          value: payload,
+          description: 'Grille tarifaire et catalogue PDF envoyé par le Concierge IA WhatsApp',
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'id' });
+
+        if (error) throw error;
+
+        currentConciergePdf = payload;
+        await loadConciergePdfConfig();
+        alert('Fichier PDF et options tarifaires enregistrés avec succès !');
+      } catch(e) {
+        alert('Erreur lors de l\'enregistrement du PDF: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="upload-cloud"></i> Enregistrer le PDF';
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function previewCurrentPdf() {
+      if (!currentConciergePdf) {
+        alert('Aucun PDF n\'est actuellement configuré.');
+        return;
+      }
+      if (currentConciergePdf.pdf_url) {
+        window.open(currentConciergePdf.pdf_url, '_blank');
+        return;
+      }
+      if (currentConciergePdf.pdf_base64) {
+        const byteCharacters = atob(currentConciergePdf.pdf_base64);
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+        const blob = new Blob([byteArray], { type: 'application/pdf' });
+        const blobUrl = URL.createObjectURL(blob);
+        window.open(blobUrl, '_blank');
+        return;
+      }
+      alert('Impossible d\'ouvrir le fichier.');
+    }
+
+    async function deleteConciergePdf() {
+      if (!confirm('Voulez-vous vraiment supprimer ce PDF du catalogue Concierge ?')) return;
+      try {
+        const sb = window.supabaseClient || window.dalightAdminSupabase || window.adminCore?.supabase;
+        if (sb) {
+          await sb.from('settings').delete().eq('key', 'concierge_price_pdf');
+        }
+        currentConciergePdf = null;
+        document.getElementById('concierge-pdf-file-input').value = '';
+        document.getElementById('concierge-pdf-url-input').value = '';
+        await loadConciergePdfConfig();
+        alert('PDF supprimé avec succès.');
+      } catch(e) {
+        alert('Erreur: ' + e.message);
+      }
+    }
+
+    // ============================================
+    // GESTIONNAIRE DES CONVERSATIONS & LEADS WHATSAPP
+    // ============================================
+    let currentLeads = [];
+    let activeLeadFilter = 'all';
+
+    async function fetchConciergeLeads(showToast = false) {
+      try {
+        const sb = window.supabaseClient || window.dalightAdminSupabase || window.adminCore?.supabase;
+        if (!sb) return;
+
+        const { data } = await sb.from('settings').select('*').eq('key', 'concierge_leads').maybeSingle();
+        let list = [];
+        if (data && data.value) {
+          let val = data.value;
+          if (typeof val === 'string') {
+            try { val = JSON.parse(val); } catch(e){}
+          }
+          if (Array.isArray(val)) list = val;
+        }
+
+        currentLeads = list;
+        updateLeadCounters(currentLeads);
+        renderLeadsTable(getFilteredLeads());
+
+        if (showToast) {
+          const btn = document.getElementById('btn-refresh-leads');
+          if (btn) {
+            btn.innerHTML = '<i data-lucide="check" style="width:13px;height:13px;color:#4ade80;"></i> Actualisé';
+            setTimeout(() => {
+              btn.innerHTML = '<i data-lucide="refresh-cw" style="width:13px;height:13px;"></i> Actualiser';
+              if (window.lucide) lucide.createIcons();
+            }, 1500);
+          }
+        }
+      } catch(e) {
+        console.warn('Error fetching concierge leads:', e);
+      }
+    }
+
+    function updateLeadCounters(leads) {
+      const total = leads.length;
+      const attente = leads.filter(l => l.status === 'en_attente_responsable').length;
+      const res = leads.filter(l => l.status === 'reservation_en_cours').length;
+      const ia = leads.filter(l => l.status === 'ia_en_cours').length;
+      const fenk = leads.filter(l => l.status === 'fenk_ekri').length;
+
+      const setT = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setT('kpi-total-leads', total);
+      setT('kpi-attente-leads', attente);
+      setT('kpi-reservation-leads', res);
+      setT('kpi-ia-leads', ia);
+      setT('kpi-fenk-leads', fenk);
+
+      setT('filter-cnt-all', total);
+      setT('filter-cnt-attente', attente);
+      setT('filter-cnt-res', res);
+      setT('filter-cnt-ia', ia);
+      setT('filter-cnt-fenk', fenk);
+
+      setT('vcf-cnt-res', `${res} kliyan`);
+      setT('vcf-cnt-attente', `${attente} kliyan`);
+      setT('vcf-cnt-fenk', `${fenk} kliyan`);
+      setT('vcf-cnt-all', `${total} kliyan`);
+    }
+
+    function getFilteredLeads() {
+      const query = (document.getElementById('leads-search-input')?.value || '').toLowerCase().trim();
+      return currentLeads.filter(l => {
+        if (activeLeadFilter !== 'all' && l.status !== activeLeadFilter) {
+          return false;
+        }
+        if (query) {
+          const p = (l.phone || '').toLowerCase();
+          const n = (l.client_name || '').toLowerCase();
+          const m = (l.last_message || '').toLowerCase();
+          const r = (l.last_response || '').toLowerCase();
+          return p.includes(query) || n.includes(query) || m.includes(query) || r.includes(query);
+        }
+        return true;
+      });
+    }
+
+    function filterLeads(filterStatus) {
+      activeLeadFilter = filterStatus;
+      document.querySelectorAll('.lead-filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === filterStatus);
+      });
+      renderLeadsTable(getFilteredLeads());
+    }
+
+    function applyLeadsSearch() {
+      renderLeadsTable(getFilteredLeads());
+    }
+
+    function renderLeadsTable(leads) {
+      const tbody = document.getElementById('leads-table-body');
+      if (!tbody) return;
+
+      if (!leads.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" style="padding:2.5rem; text-align:center; color:var(--admin-text-muted);">
+              <div style="font-size:1.5rem; margin-bottom:0.5rem;">💬</div>
+              <div>Aucune conversation trouvée dans cette catégorie.</div>
+              <small style="font-size:0.75rem;">Les messages reçus sur la Ligne #3 DALIGHT apparaîtront ici automatiquement.</small>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = leads.map(l => {
+        const cleanPhone = String(l.phone || '').replace(/\D/g, '');
+        const formattedPhone = cleanPhone.length === 8 ? ('+509 ' + cleanPhone.slice(0, 4) + '-' + cleanPhone.slice(4)) : ('+' + cleanPhone);
+        const waLink = `https://wa.me/${cleanPhone.length === 8 ? '509' + cleanPhone : cleanPhone}`;
+
+        let badgeHtml = '';
+        if (l.status === 'en_attente_responsable') {
+          badgeHtml = `<span style="background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.4); color:#f87171; padding:0.25rem 0.6rem; border-radius:6px; font-weight:700; font-size:0.72rem; display:inline-flex; align-items:center; gap:0.3rem;">🔴 En attente responsab</span>`;
+        } else if (l.status === 'reservation_en_cours') {
+          badgeHtml = `<span style="background:rgba(212,175,55,0.18); border:1px solid rgba(212,175,55,0.4); color:var(--admin-accent); padding:0.25rem 0.6rem; border-radius:6px; font-weight:700; font-size:0.72rem; display:inline-flex; align-items:center; gap:0.3rem;">🟡 Rezèvasyon ap fèt</span>`;
+        } else if (l.status === 'fenk_ekri') {
+          badgeHtml = `<span style="background:rgba(74,222,128,0.18); border:1px solid rgba(74,222,128,0.4); color:#4ade80; padding:0.25rem 0.6rem; border-radius:6px; font-weight:700; font-size:0.72rem; display:inline-flex; align-items:center; gap:0.3rem;">✉️ Fenk ekri</span>`;
+        } else if (l.status === 'traite') {
+          badgeHtml = `<span style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); color:var(--admin-text-muted); padding:0.25rem 0.6rem; border-radius:6px; font-weight:600; font-size:0.72rem;">✅ Trete / Fini</span>`;
+        } else {
+          badgeHtml = `<span style="background:rgba(59,130,246,0.18); border:1px solid rgba(59,130,246,0.4); color:#60a5fa; padding:0.25rem 0.6rem; border-radius:6px; font-weight:600; font-size:0.72rem;">🔵 IA ap diskite</span>`;
+        }
+
+        const dateStr = l.updated_at ? new Date(l.updated_at).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Récemment';
+
+        return `
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.05); transition:background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
+            <td style="padding:0.85rem 1rem;">
+              <div style="font-weight:700; color:#FAF8F5;">${escapeHtml(l.client_name || 'Client DALIGHT')}</div>
+              <div style="font-size:0.75rem; color:var(--admin-accent); font-family:monospace; margin-top:0.2rem;">
+                ${formattedPhone}
+              </div>
+            </td>
+            <td style="padding:0.85rem 1rem;">
+              <div style="margin-bottom:0.35rem;">${badgeHtml}</div>
+              <select onchange="updateLeadStatus('${cleanPhone}', this.value)" style="background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.12); color:#FAF8F5; font-size:0.7rem; border-radius:4px; padding:0.2rem 0.35rem; cursor:pointer;">
+                <option value="fenk_ekri" ${l.status==='fenk_ekri'?'selected':''}>✉️ Fenk ekri</option>
+                <option value="ia_en_cours" ${l.status==='ia_en_cours'?'selected':''}>🔵 IA ap diskite</option>
+                <option value="en_attente_responsable" ${l.status==='en_attente_responsable'?'selected':''}>🔴 En attente responsab</option>
+                <option value="reservation_en_cours" ${l.status==='reservation_en_cours'?'selected':''}>🟡 Rezèvasyon ap fèt</option>
+                <option value="traite" ${l.status==='traite'?'selected':''}>✅ Trete / Fini</option>
+              </select>
+            </td>
+            <td style="padding:0.85rem 1rem; max-width:240px;">
+              <div style="color:#FAF8F5; font-size:0.8rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(l.last_message || '')}">
+                « ${escapeHtml(l.last_message || 'Aucun message')} »
+              </div>
+            </td>
+            <td style="padding:0.85rem 1rem; max-width:240px;">
+              <div style="color:var(--admin-text-muted); font-size:0.78rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(l.last_response || '')}">
+                ${escapeHtml(l.last_response || 'En attente')}
+              </div>
+            </td>
+            <td style="padding:0.85rem 1rem; color:var(--admin-text-muted); font-size:0.75rem; white-space:nowrap;">
+              ${dateStr}
+            </td>
+            <td style="padding:0.85rem 1rem; text-align:right; white-space:nowrap;">
+              <div style="display:inline-flex; gap:0.4rem; align-items:center;">
+                <a href="${waLink}" target="_blank" rel="noopener" class="btn btn-sm" style="background:linear-gradient(135deg,#25D366,#128C7E); color:#fff; border:none; padding:0.35rem 0.75rem; font-size:0.74rem; font-weight:600; text-decoration:none; border-radius:6px; display:inline-flex; align-items:center; gap:0.3rem;">
+                  Pran Relè ↗
+                </a>
+                <button onclick="deleteLead('${cleanPhone}')" class="btn btn-sm btn-secondary" style="color:#f87171; padding:0.35rem 0.5rem; font-size:0.74rem;" title="Retirer">
+                  ✕
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function updateLeadStatus(phone, newStatus) {
+      try {
+        const sb = window.supabaseClient || window.dalightAdminSupabase || window.adminCore?.supabase;
+        if (!sb) return;
+
+        const leads = currentLeads;
+        const index = leads.findIndex(l => l.phone === phone);
+        if (index >= 0) {
+          leads[index].status = newStatus;
+          leads[index].updated_at = new Date().toISOString();
+
+          await sb.from('settings').upsert({
+            id: 'concierge_leads',
+            key: 'concierge_leads',
+            value: leads,
+            description: 'Liste des clients & conversations WhatsApp Concierge IA',
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'id' });
+
+          updateLeadCounters(leads);
+          renderLeadsTable(getFilteredLeads());
+        }
+      } catch(e) {
+        alert('Erreur: ' + e.message);
+      }
+    }
+
+    async function deleteLead(phone) {
+      if (!confirm('Voulez-vous retirer ce contact de la liste ?')) return;
+      try {
+        const sb = window.supabaseClient || window.dalightAdminSupabase || window.adminCore?.supabase;
+        if (!sb) return;
+
+        const filtered = currentLeads.filter(l => l.phone !== phone);
+        currentLeads = filtered;
+
+        await sb.from('settings').upsert({
+          id: 'concierge_leads',
+          key: 'concierge_leads',
+          value: filtered,
+          description: 'Liste des clients & conversations WhatsApp Concierge IA',
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'id' });
+
+        updateLeadCounters(filtered);
+        renderLeadsTable(getFilteredLeads());
+      } catch(e) {
+        alert('Erreur: ' + e.message);
+      }
+    }
+
+    // ============================================
+    // SIMULATEUR WHATSAPP FORMATÉ & SANS MARQUEURS IA
+    // ============================================
+    function formatForWhatsAppBrowser(text) {
+      if (!text || typeof text !== 'string') return '';
+      return text
+        .replace(/\*\*(.*?)\*\*/g, '*$1*')
+        .replace(/__(.*?)__/g, '_$1_')
+        .replace(/^#{1,6}\s*(.+)$/gm, '*$1*')
+        .replace(/```[a-z]*\n?/gi, '')
+        .replace(/`/g, '')
+        .replace(/^(\s*)[-*]\s+/gm, '$1• ')
+        .replace(/\*\*/g, '*')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+
     function toggleApiKeyVisibility() {
       const input = document.getElementById('gemini-api-key-input');
       input.type = input.type === 'password' ? 'text' : 'password';
@@ -2064,8 +2761,8 @@
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
-        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15); // A5
+        osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15);
         gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
         osc.connect(gain);
@@ -2080,49 +2777,10 @@
       const m = message.toLowerCase();
       const keywords = [
         'randevou', 'rdv', 'rezerve', 'rezève', 'rezèv', 'reserv', 'plas', 'disponib',
-        'pale ak moun', 'pale ak yon moun', 'moun reyel', 'moun reyèl', 'humain',
-        'vle vin', 'ta renmen vin', 'vin jodi', 'vin demen', 'ede m rezerve', 'pou demen', 'pou jodi'
+        'vle vin', 'ta renmen vin', 'vin jodi', 'vin demen', 'ede m rezerve', 'pou demen', 'pou jodi',
+        'non mwen se', 'm rele', 'nom:', 'nom :', 'email', '@', 'samdi', 'dimanch', 'lendi', 'madi', 'mèkredi', 'jedi', 'vandredi'
       ];
       return keywords.some(k => m.includes(k));
-    }
-
-    function addLiveBookingAlertToList(clientPhone, clientText) {
-      const list = document.getElementById('ai-booking-alerts-list');
-      if (!list) return;
-
-      // Remove placeholder if present
-      if (list.querySelector('div') && list.querySelector('div').textContent.includes('apparaîtront ici')) {
-        list.innerHTML = '';
-      }
-
-      const alertPhone = document.getElementById('ai-alert-phone')?.value || '+509 4747-7221';
-      const cleanPhone = String(clientPhone || '').replace(/\D/g, '') || '50947477221';
-      const waLink = `https://wa.me/${cleanPhone.length === 8 ? '509' + cleanPhone : cleanPhone}`;
-      const timeStr = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-
-      const item = document.createElement('div');
-      item.style.cssText = "background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); border-left: 4px solid #ef4444; border-radius: 0 10px 10px 0; padding: 0.85rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;";
-      item.innerHTML = `
-        <div style="flex: 1; min-width: 240px;">
-          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-            <span style="font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 4px; background: rgba(239,68,68,0.2); color: #f87171; font-weight: 700;">NOUVELLE INTENTION</span>
-            <strong style="color: #FAF8F5; font-size: 0.9rem;">Client : +${cleanPhone}</strong>
-            <span style="font-size: 0.75rem; color: var(--admin-text-muted);">à ${timeStr}</span>
-          </div>
-          <div style="font-size: 0.82rem; color: #FAF8F5; font-style: italic;">« ${escapeHtml(clientText)} »</div>
-          <div style="font-size: 0.72rem; color: #4ade80; margin-top: 0.25rem; display: flex; align-items: center; gap: 0.3rem;">
-            ✓ Alerte envoyée sur le WhatsApp officiel DALIGHT (${alertPhone})
-          </div>
-        </div>
-        <div style="display: flex; gap: 0.4rem;">
-          <a href="${waLink}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #25D366, #128C7E); border: none; font-weight: 600; font-size: 0.78rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; color: #fff;">
-            Ouvrir chat WhatsApp ↗
-          </a>
-        </div>
-      `;
-
-      list.prepend(item);
-      playChimeSound();
     }
 
     let simulatorChatHistory = [];
@@ -2169,17 +2827,14 @@
       if (isBooking) {
         const alertPill = document.createElement('div');
         alertPill.style.cssText = "align-self:center; font-size:0.75rem; background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.4); color:#fca5a5; padding:0.35rem 0.75rem; border-radius:8px; display:flex; align-items:center; gap:0.35rem;";
-        alertPill.innerHTML = `Intention de réservation détectée — Alerte transmise au numéro DALIGHT (+509 4747-7221)`;
+        alertPill.innerHTML = `Intention de réservation détectée — Alerte instantanée DALIGHT (+509 4747-7221)`;
         chatContainer.appendChild(alertPill);
-
-        const realPhone = document.getElementById('ai-test-real-phone')?.value.trim() || '50947477221';
-        addLiveBookingAlertToList(realPhone, text);
       }
 
       // Loading bubble
       const loadingBubble = document.createElement('div');
       loadingBubble.style.cssText = "align-self:flex-start; max-width:85%; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:12px 12px 12px 2px; padding:0.6rem 1rem; font-size:0.82rem; color:var(--admin-text-muted);";
-      loadingBubble.innerHTML = '<span class="loading-spinner" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:0.4rem;"></span> Le Concierge DALIGHT formule sa réponse...';
+      loadingBubble.innerHTML = '<span class="loading-spinner" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:0.4rem;"></span> Florence (Concierge DALIGHT) formule sa réponse...';
       chatContainer.appendChild(loadingBubble);
       chatContainer.scrollTop = chatContainer.scrollHeight;
 
@@ -2188,12 +2843,34 @@
 
         let servicesMenu = "";
         if (liveServicesCache.length) {
-          servicesMenu = liveServicesCache.map(s => '• ' + s.name + ' (' + (s.duration || 60) + ' min) : ' + (s.price_htg ? Number(s.price_htg).toLocaleString() + ' HTG' : '')).join('\n');
+          servicesMenu = liveServicesCache.map(s => {
+            const dur = s.duration ? (' (' + s.duration + (String(s.duration).includes('min') || String(s.duration).includes('h') ? '' : ' min') + ')') : '';
+            const price = s.price_htg ? (Number(s.price_htg).toLocaleString('fr-FR') + ' HTG') : '';
+            const desc = s.description ? (' — Inclus : ' + s.description.trim().replace(/\n+/g, ', ')) : '';
+            return '• *' + s.name + '*' + dur + ' : ' + price + desc;
+          }).join('\n\n');
         } else {
-          servicesMenu = "• Silver Package Head Spa (60 min) : 5 000 HTG\n• Golden Head Spa (60 min) : 7 000 HTG\n• Diamond Head Spa (60 min) : 10 000 HTG\n• Silver Head Spa Dreadlocks (60 min) : 6 000 HTG\n• Massage relaxant Silver (45 min) : 10 000 HTG\n• Massage relaxant Golden (45 min) : 12 000 HTG";
+          servicesMenu = 
+            "• *Silver Package Head Spa* (60 min) : 5 000 HTG — Inclus : Analyse cuir chevelu, massage crânien & nuque, coiffure protectrice, thé ou café.\n\n" +
+            "• *Golden Head Spa* (60 min) : 7 000 HTG — Inclus : Analyse cuir chevelu, masque capillaire, massage relaxant corps entier, coiffure, vin/thé/café.\n\n" +
+            "• *Diamond Head Spa* (60 min) : 10 000 HTG — Inclus : Masque luxe, massage relaxant corps entier, coiffure extra, vin/thé/café.\n\n" +
+            "• *Massage relaxant Silver* (45 min) : 10 000 HTG — Inclus : Bain moussant, thé/café, massage relaxant complet.\n\n" +
+            "• *Massage relaxant Golden* (45 min) : 12 000 HTG — Inclus : Bain moussant, vin, plateau charcuterie, massage relaxant complet.";
         }
 
-        const systemPrompt = "Tu es le Concierge Virtuel d'élite de 'DALIGHT' (ne dis jamais 'DALIGHT HEAD SPA', dis toujours uniquement 'DALIGHT'). Sanctuaire de bien-être, Head Spa et Massages à Delmas 65, Rue Durandisse #10, Haïti. HORAIRES : TOUS LES JOURS (7j/7) de 07h00 à 17h00 (7h à 17h). PRIX OFFICIELS EN DIRECT DE LA BASE DE DONNÉES :\n" + servicesMenu + "\n\nTu comprends parfaitement le Créole Haïtien et le Français. Tu réponds TOUJOURS en Français courtois et raffiné. RÈGLE CRUCIALE : Poursuis toujours la conversation pour accompagner le client en lui demandant poliment son nom complet, son numéro de téléphone, son e-mail, ainsi que la date et l'heure souhaitées pour son soin. Rappelle l'acompte obligatoire de 50% par MonCash (+509 4747-7221), NatCash ou Virement bancaire.";
+        const systemPrompt = `Tu es Florence, l'hôte d'accueil et Concierge d'élite de 'DALIGHT' sur WhatsApp.
+Sanctuaire de bien-être, Head Spa et Massages à Delmas 65, Rue Durandisse #10, Port-au-Prince, Haïti.
+HORAIRES : TOUS LES JOURS (7j/7) de 07h00 à 17h00.
+TÉLÉPHONE / MONCASH / NATCASH : +509 4747-7221.
+
+SERVICES & PRIX EN DIRECT DU SITE (AVEC DESCRIPTIONS) :
+${servicesMenu}
+
+DIRECTIVES :
+1. TON 100% HUMAIN, CHALEUREUX ET ÉLÉGANT : Prends le temps d'accueillir et de détailler les soins avec bienveillance. Ne sois jamais sec ni télégraphique.
+2. EN CAS DE DEMANDE DE TARIFS : Donne les prix mais DÉCRIS ÉGALEMENT CE QUI EST INCLUS DANS LE SOIN !
+3. EN CAS DE QUESTION INCONNUE, COMPLEXE OU HORS-SUJET : Ne jamais inventer. Dis poliment : "Je vous remercie pour votre question ! Afin de vous donner l'information la plus exacte, je vous prie de patienter un instant : je transmets immédiatement votre message à notre responsable qui va prendre le relais et vous répondre directement ici même."
+4. FORMATAGE WHATSAPP : Gras avec une seule étoile (*gras*), JAMAIS de double étoile (**). Zéro markdown robotique.`;
 
         const apiKey = document.getElementById('gemini-api-key-input').value.trim() || window._dalightGeminiKey || '';
         let aiReply = "";
@@ -2229,21 +2906,37 @@
           aiReply = generateSmartLocalResponseBrowser(text, liveServicesCache);
         }
 
+        aiReply = formatForWhatsAppBrowser(aiReply);
+
         // Record turn in browser history
         simulatorChatHistory.push({ role: 'user', parts: [{ text: text }] });
         simulatorChatHistory.push({ role: 'model', parts: [{ text: aiReply }] });
         if (simulatorChatHistory.length > 12) simulatorChatHistory.splice(0, 2);
 
-        if (isBooking) {
-          aiReply += "\n\n*Information :* Notre responsable a également reçu votre demande en direct et peut prendre le relais ici même d'un instant à l'autre.";
-        }
-
         lastGeneratedAiReply = aiReply;
 
         loadingBubble.style.cssText = "align-self:flex-start; max-width:85%; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:12px 12px 12px 2px; padding:0.75rem 1rem; font-size:0.85rem; color:#FAF8F5; line-height:1.45; white-space:pre-wrap;";
         loadingBubble.textContent = aiReply;
+
+        // Auto-save lead in test view
+        const testPhone = document.getElementById('ai-test-real-phone')?.value.trim() || '50938441234';
+        const cleanP = testPhone.replace(/\D/g, '');
+        const existingIdx = currentLeads.findIndex(l => l.phone === cleanP);
+        const newLeadObj = {
+          phone: cleanP,
+          client_name: 'Test Simulator (+' + cleanP + ')',
+          status: isBooking ? 'reservation_en_cours' : (aiReply.includes('patienter') ? 'en_attente_responsable' : 'ia_en_cours'),
+          last_message: text,
+          last_response: aiReply,
+          updated_at: new Date().toISOString()
+        };
+        if (existingIdx >= 0) currentLeads[existingIdx] = newLeadObj;
+        else currentLeads.unshift(newLeadObj);
+        updateLeadCounters(currentLeads);
+        renderLeadsTable(getFilteredLeads());
+
       } catch (err) {
-        loadingBubble.textContent = generateSmartLocalResponseBrowser(text, liveServicesCache);
+        loadingBubble.textContent = formatForWhatsAppBrowser(generateSmartLocalResponseBrowser(text, liveServicesCache));
         lastGeneratedAiReply = loadingBubble.textContent;
       } finally {
         chatContainer.scrollTop = chatContainer.scrollHeight;
@@ -2257,20 +2950,54 @@
       const salut = isBonswa ? "Bonsoir !" : (isBonjou ? "Bonjour !" : "Bonjour et bienvenue chez DALIGHT !");
 
       if (text.includes('kote') || text.includes('adrès') || text.includes('adres') || text.includes('adresse') || text.includes('situé') || text.includes('horaire') || text.includes('heure')) {
-        return salut + "\n\nC'est un réel plaisir de vous renseigner sur **DALIGHT** :\n\n**Notre Adresse :**\nDelmas 65, Rue Faustin Premier / Rue Durandisse #10, Port-au-Prince, Haïti.\n(Sanctuaire calme et sécurisé avec parking privé réservé à notre clientèle).\n\n**Horaires d'Ouverture :**\n• **Tous les jours (Lundi au Dimanche, 7j/7) de 07h00 à 17h00** (7h du matin à 5h de l'après-midi).\n\nQuel jour et quelle heure vous conviendraient pour votre séance ?";
+        return formatForWhatsAppBrowser(
+          salut + "\n\n" +
+          "C'est un réel plaisir de vous renseigner sur *DALIGHT* :\n\n" +
+          "📍 *Notre Adresse :*\n" +
+          "Delmas 65, Rue Faustin Premier / Rue Durandisse #10, Port-au-Prince, Haïti.\n" +
+          "*(Sanctuaire calme et sécurisé avec parking privé surveillé réservé à notre clientèle).*\n\n" +
+          "⏰ *Horaires d'Ouverture :*\n" +
+          "• *Tous les jours (Lundi au Dimanche, 7j/7) de 07h00 à 17h00* (7h du matin à 5h de l'après-midi).\n\n" +
+          "Quel jour et quelle heure vous conviendraient pour votre séance ?"
+        );
       }
 
       if (text.includes('pri') || text.includes('prix') || text.includes('konbyen') || text.includes('combien') || text.includes('tarif') || text.includes('head spa') || text.includes('soin') || text.includes('massage')) {
-        let menuStr = "";
-        if (services && services.length) {
-          menuStr = services.slice(0, 8).map(s => "**" + s.name + "** (" + (s.duration || 60) + " min) — **" + (s.price_htg ? Number(s.price_htg).toLocaleString() + " HTG" : "") + "**").join('\n');
-        } else {
-          menuStr = "**Silver Package Head Spa (60 min)** — **5 000 HTG**\n**Golden Head Spa (60 min)** — **7 000 HTG**\n**Diamond Head Spa (60 min)** — **10 000 HTG**\n**Silver Head Spa Dreadlocks (60 min)** — **6 000 HTG**\n**Massage relaxant Silver (45 min)** — **10 000 HTG**\n**Massage relaxant Golden (45 min)** — **12 000 HTG**";
+        if (text.includes('massage')) {
+          return formatForWhatsAppBrowser(
+            salut + "\n\n" +
+            "Voici les détails de nos soins pour les *Massages relaxants du corps* chez DALIGHT :\n\n" +
+            "• *Silver Package* (45 min) — *10 000 HTG* (Duo : 15 000 HTG)\n" +
+            "  _Inclus : Bain moussant chaud relaxant, thé ou café délicatement servi, massage relaxant complet du corps pour libérer le stress._\n\n" +
+            "• *Golden Package* (45 min) — *12 000 HTG* (Duo : 20 000 HTG)\n" +
+            "  _Inclus : Bain moussant parfumé, verre de vin fin, délicieux plateau de charcuterie, grand massage relaxant complet du corps._\n\n" +
+            "• *Diamond Package* (45 min) — *15 000 HTG* (Duo : 25 000 HTG)\n" +
+            "  _Inclus : Formule festive idéale pour anniversaire ou célébration avec gâteau gourmand, vin ou champagne, bain moussant, plateau de charcuterie et grand massage relaxant complet._\n\n" +
+            "Quel forfait aimeriez-vous découvrir ?"
+          );
         }
-        return salut + "\n\nVoici les tarifs officiels de nos soins chez **DALIGHT** :\n\n" + menuStr + "\n\n**Option Vidéo Souvenir 4K :** +500 HTG (réseaux sociaux) ou +1 000 HTG (usage privé WhatsApp).\n\n**Acompte de 50% obligatoire** par MonCash ou NatCash au **+509 4747-7221** pour garantir votre créneau.\n\nPour vous enregistrer, pouvez-vous me communiquer votre **nom**, **téléphone**, **e-mail**, ainsi que la **date et l'heure** souhaitées ?";
+
+        return formatForWhatsAppBrowser(
+          salut + "\n\n" +
+          "Voici nos tarifs officiels et le contenu détaillé de nos rituels de *Head Spa Japonais* chez DALIGHT :\n\n" +
+          "• *Silver Package Head Spa* (60 min) — *5 000 HTG* (Duo : 9 000 HTG)\n" +
+          "  _Inclus : Thé ou Café offert, analyse personnalisée du cuir chevelu, cascade d'hydrothérapie japonaise, massage crânien et de la nuque, coiffure protectrice simple ou mise en rouleaux._\n\n" +
+          "• *Golden Head Spa* (60 min) — *7 000 HTG* (Duo : 12 000 HTG)\n" +
+          "  _Inclus : Diagnostic cuir chevelu, masque capillaire traitant en profondeur, grand massage relaxant du corps entier, coiffure protectrice, avec vin, thé ou café au choix._\n\n" +
+          "• *Diamond Head Spa* (60 min) — *10 000 HTG*\n" +
+          "  _Inclus : L'expérience suprême avec masque réparateur d'exception, grand massage relaxant du corps entier, coiffure extra au choix, avec vin fin, thé ou café._\n\n" +
+          "• *Silver Head Spa Dreadlocks* (60 min) — *6 000 HTG* (Duo : 10 000 HTG)\n" +
+          "  _Inclus : Soin nettoyant et assainissant spécifique pour locks, massage crânien et séchage professionnel soigné._\n\n" +
+          "🎥 *Option Vidéo Souvenir 4K :* +500 HTG (réseaux sociaux) ou +1 000 HTG (usage privé exclusif WhatsApp).\n\n" +
+          "Lequel de ces soins vous intéresse ?"
+        );
       }
 
-      return salut + "\n\nBienvenue chez **DALIGHT**, votre sanctuaire de bien-être à Delmas 65.\n\n**Horaires :** Ouvert tous les jours (7j/7) de **07h00 à 17h00**.\n\nComment puis-je vous accompagner aujourd'hui ?\n• Pour nos **tarifs & forfaits** (Head Spa dès 5 000 HTG, Massages...)\n• Pour réserver en ligne : https://dalightbeauty.com/pages/reservation-v2.html\n\nDites-moi tout !";
+      return formatForWhatsAppBrowser(
+        salut + "\n\n" +
+        "Bienvenue chez *DALIGHT*, votre sanctuaire de bien-être à Delmas 65.\n\n" +
+        "Afin de vous donner la réponse la plus précise et personnalisée, je vous prie de patienter un court instant : je transmets votre message à notre responsable qui va prendre le relais et vous répondre directement ici même sur WhatsApp."
+      );
     }
 
     async function sendLastAiResponseToRealPhone() {
@@ -2288,19 +3015,26 @@
       const formatted = phone.length === 8 ? ('509' + phone) : phone;
 
       try {
+        const payload = {
+          to: formatted,
+          message: lastGeneratedAiReply,
+          kind: 'manual_direct',
+          mode: 'sync',
+          account_index: 3
+        };
+
+        if (currentConciergePdf && currentConciergePdf.pdf_base64 && currentConciergePdf.auto_send_on_pricing !== false) {
+          payload.pdf_base64 = currentConciergePdf.pdf_base64;
+          payload.pdf_file_name = currentConciergePdf.file_name || 'DALIGHT_Grille_Tarifaire_Services.pdf';
+        }
+
         const res = await fetch('https://cvisual-whatsapp-gateway-e79p.onrender.com/api/v1/messages/send', {
           method: 'POST',
           headers: {
             'Authorization': 'Bearer cv_live_c49cffb16d81c93c65e3458349643294ada76c645b16e40c',
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({
-            to: formatted,
-            message: lastGeneratedAiReply,
-            kind: 'manual_direct',
-            mode: 'sync',
-            account_index: 3
-          })
+          body: JSON.stringify(payload)
         });
 
         if (res.ok) {
@@ -2313,8 +3047,294 @@
       }
     }
 
+    // ============================================
+    // GESTION DES LISTES & FICHES CONTACTS VCARD POUR LE TÉLÉPHONE
+    // ============================================
+    function generateVCardBrowser(name, phone, note = '', category = 'DALIGHT') {
+      const clean = String(phone || '').replace(/\D/g, '');
+      const formatted = clean.length === 8 ? ('+509' + clean) : ('+' + clean);
+      const displayName = name ? `[${category}] ${name}` : `[${category}] ${formatted}`;
+      return [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        `FN:${displayName}`,
+        `N:;${displayName};;;`,
+        `TEL;TYPE=CELL:${formatted}`,
+        `CATEGORIES:${category}`,
+        `NOTE:${note || 'Enregistre otomatikman pa Concierge IA DALIGHT'}`,
+        'END:VCARD'
+      ].join('\r\n');
+    }
+
+    function generateMultiVcfBrowser(leads, categoryName = 'DALIGHT') {
+      if (!Array.isArray(leads) || !leads.length) return '';
+      return leads.map(l => {
+        const clean = String(l.phone || '').replace(/\D/g, '');
+        const formatted = clean.length === 8 ? ('+509' + clean) : ('+' + clean);
+        let cat = 'DALIGHT-KLIYAN';
+        if (l.status === 'reservation_en_cours') cat = 'DALIGHT-REZÈV';
+        else if (l.status === 'en_attente_responsable') cat = 'DALIGHT-ATTENTE';
+        else if (l.status === 'fenk_ekri') cat = 'DALIGHT-NOUVO';
+
+        const displayName = l.client_name ? `[${cat}] ${l.client_name}` : `[${cat}] ${formatted}`;
+        return [
+          'BEGIN:VCARD',
+          'VERSION:3.0',
+          `FN:${displayName}`,
+          `N:;${displayName};;;`,
+          `TEL;TYPE=CELL:${formatted}`,
+          `CATEGORIES:${categoryName || cat}`,
+          `NOTE:Dènye mesaj: ${(l.last_message || '').replace(/\r?\n/g, ' ')}`,
+          'END:VCARD'
+        ].join('\r\n');
+      }).join('\r\n');
+    }
+
+    async function sendContactListToWhatsAppPhone(listType = 'all') {
+      const dalightPhone = document.getElementById('ai-alert-phone')?.value.replace(/\D/g, '') || '50947477221';
+      let filtered = currentLeads;
+      let label = 'Tout Kontak yo';
+
+      if (listType === 'reservation_en_cours') {
+        filtered = currentLeads.filter(l => l.status === 'reservation_en_cours');
+        label = 'Rezèvasyon ki ap fèt';
+      } else if (listType === 'en_attente_responsable') {
+        filtered = currentLeads.filter(l => l.status === 'en_attente_responsable');
+        label = 'Kliyan En Attente';
+      } else if (listType === 'fenk_ekri') {
+        filtered = currentLeads.filter(l => l.status === 'fenk_ekri');
+        label = 'Nouvo Kliyan (Fenk Ekri)';
+      }
+
+      if (!filtered.length) {
+        alert('Pa gen kontak ki koresponn nan lis sa a kounye a.');
+        return;
+      }
+
+      if (!confirm(`Èske w vle voye fichye ${filtered.length} kontak pou lis "${label}" sa a sou WhatsApp salon an (+${dalightPhone}) ?`)) {
+        return;
+      }
+
+      try {
+        const vcfData = generateMultiVcfBrowser(filtered, 'DALIGHT');
+        const base64Vcf = btoa(unescape(encodeURIComponent(vcfData)));
+        const fileName = `Lis_${label.replace(/[\s\/]/g, '_')}_${filtered.length}_kontak.vcf`;
+
+        const messageText = 
+          `📑 *DALIGHT — LIS KONTAK WHATSAPP:* ${label}\n\n` +
+          `👤 *Total Kontak :* ${filtered.length} kliyan\n` +
+          `⏰ *Dat / Lè :* ${new Date().toLocaleDateString('fr-FR')} à ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}\n\n` +
+          `📲 *Kouman pou w sèvi avè l sou telefòn ou :*\n` +
+          `1. Klike sou fichye *.vcf* ki tache anba a.\n` +
+          `2. Telefòn ou ap mande w: « Enpòte tout kontak yo ? » Peze *Wi*.\n` +
+          `3. Nan WhatsApp, w ap jwenn tout kontak sa yo anrejistre ak tag yo pou w kreye yon *Liste de diffusion* rapidman !\n\n` +
+          `_Fichye prepare pa Concierge IA DALIGHT._`;
+
+        const res = await fetch('https://cvisual-whatsapp-gateway-e79p.onrender.com/api/v1/messages/send', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer cv_live_c49cffb16d81c93c65e3458349643294ada76c645b16e40c',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            to: dalightPhone,
+            message: messageText,
+            kind: 'manual_direct',
+            mode: 'sync',
+            account_index: 3,
+            pdf_base64: base64Vcf,
+            pdf_file_name: fileName
+          })
+        });
+
+        if (res.ok) {
+          alert(`Succès ! Fichye ${filtered.length} kontak pou lis "${label}" la voye sou WhatsApp +${dalightPhone} !`);
+        } else {
+          alert(`Erè pandan voye a : HTTP ${res.status}`);
+        }
+      } catch(e) {
+        alert('Erè rezo : ' + e.message);
+      }
+    }
+
+    function downloadContactListVcf(listType = 'all') {
+      let filtered = currentLeads;
+      let label = 'Tout_Kontak';
+
+      if (listType === 'reservation_en_cours') {
+        filtered = currentLeads.filter(l => l.status === 'reservation_en_cours');
+        label = 'Rezèvasyon';
+      } else if (listType === 'en_attente_responsable') {
+        filtered = currentLeads.filter(l => l.status === 'en_attente_responsable');
+        label = 'En_Attente';
+      } else if (listType === 'fenk_ekri') {
+        filtered = currentLeads.filter(l => l.status === 'fenk_ekri');
+        label = 'Nouvo_Kliyan';
+      }
+
+      if (!filtered.length) {
+        alert('Pa gen kontak nan lis sa a.');
+        return;
+      }
+
+      const vcfData = generateMultiVcfBrowser(filtered, 'DALIGHT');
+      const blob = new Blob([vcfData], { type: 'text/vcard;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `DALIGHT_${label}_${filtered.length}_kontak.vcf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    async function pushBroadcastFromBrowser() {
+      const listSelect = document.getElementById('broadcast-list-select');
+      const listType = listSelect ? listSelect.value : 'all';
+      const msgInput = document.getElementById('broadcast-message-text');
+      const text = msgInput ? msgInput.value.trim() : '';
+
+      if (!text) {
+        alert("Tanpri ekri mesaj ou vle pouse a anvan.");
+        return;
+      }
+
+      let filtered = currentLeads;
+      let label = 'Tout Kontak yo';
+      if (listType === 'reservation_en_cours') {
+        filtered = currentLeads.filter(l => l.status === 'reservation_en_cours');
+        label = 'Rezèvasyon ki ap Fèt';
+      } else if (listType === 'en_attente_responsable') {
+        filtered = currentLeads.filter(l => l.status === 'en_attente_responsable');
+        label = 'Kliyan En Attente';
+      } else if (listType === 'fenk_ekri') {
+        filtered = currentLeads.filter(l => l.status === 'fenk_ekri');
+        label = 'Nouvo Kliyan (Fenk Ekri)';
+      }
+
+      if (!filtered.length) {
+        alert(`Pa gen okenn kontak nan lis "${label}" la.`);
+        return;
+      }
+
+      if (!confirm(`Èske w vle POUSÉ (Push) mesaj sa a sou WhatsApp bay ${filtered.length} kliyan nan lis "${label}" la dirèkteman sou Liy #3 DALIGHT ?`)) {
+        return;
+      }
+
+      const btn = document.getElementById('btn-push-broadcast');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i data-lucide="loader-2" class="spin"></i> Envoi an kou...';
+      }
+
+      try {
+        let sentCount = 0;
+        let failCount = 0;
+        const cleanMsg = formatForWhatsAppBrowser(text);
+
+        for (const lead of filtered) {
+          const rawPhone = String(lead.phone || '').replace(/\D/g, '');
+          const cleanPhone = rawPhone.length === 8 ? ('509' + rawPhone) : rawPhone;
+          if (cleanPhone.length < 8) continue;
+
+          const payload = {
+            account_index: 3,
+            to: cleanPhone,
+            message: cleanMsg,
+            kind: 'manual',
+            mode: 'async'
+          };
+
+          if (currentConciergePdf && currentConciergePdf.pdf_base64) {
+            payload.pdf_base64 = currentConciergePdf.pdf_base64;
+            payload.pdf_file_name = currentConciergePdf.file_name || 'DALIGHT_Grille_Tarifaire_Services.pdf';
+          }
+
+          try {
+            const res = await fetch('https://cvisual-whatsapp-gateway-e79p.onrender.com/api/v1/messages/send', {
+              method: 'POST',
+              headers: {
+                'Authorization': 'Bearer cv_live_c49cffb16d81c93c65e3458349643294ada76c645b16e40c',
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify(payload)
+            });
+            if (res.ok) sentCount++;
+            else failCount++;
+          } catch(e) {
+            failCount++;
+          }
+        }
+
+        alert(`Operasyon PUSH fini ! ${sentCount} mesaj mete nan file d'attente WhatsApp avèk siksè pou lis "${label}" la !`);
+        if (msgInput) msgInput.value = '';
+      } catch(err) {
+        alert('Erè pandan operasyon PUSH la : ' + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="zap"></i> Pouse Mesaj la Kounye a sou Tout Lis la';
+          if (window.lucide) window.lucide.createIcons();
+        }
+      }
+    }
+
+    function copyBroadcastNumbers(listType = 'all') {
+      let filtered = currentLeads;
+      if (listType === 'reservation_en_cours') {
+        filtered = currentLeads.filter(l => l.status === 'reservation_en_cours');
+      } else if (listType === 'en_attente_responsable') {
+        filtered = currentLeads.filter(l => l.status === 'en_attente_responsable');
+      } else if (listType === 'fenk_ekri') {
+        filtered = currentLeads.filter(l => l.status === 'fenk_ekri');
+      }
+
+      if (!filtered.length) {
+        alert('Pa gen nimewo nan lis sa a.');
+        return;
+      }
+
+      const numbers = filtered.map(l => {
+        const clean = String(l.phone || '').replace(/\D/g, '');
+        return clean.length === 8 ? ('+509 ' + clean) : ('+' + clean);
+      }).join(', ');
+
+      navigator.clipboard.writeText(numbers).then(() => {
+        alert(`${filtered.length} nimewo telefòn kopye nan papye-près (clipboard) ou ! Ou ka kole yo nan WhatsApp.`);
+      }).catch(() => {
+        prompt('Kopye nimewo sa yo :', numbers);
+      });
+    }
+
+    // Expose handlers to global window for HTML inline event handlers
+    window.saveGeminiConfig = saveGeminiConfig;
+    window.toggleApiKeyVisibility = toggleApiKeyVisibility;
+    window.loadConciergePdfConfig = loadConciergePdfConfig;
+    window.saveConciergePdfConfig = saveConciergePdfConfig;
+    window.previewCurrentPdf = previewCurrentPdf;
+    window.deleteConciergePdf = deleteConciergePdf;
+    window.fetchConciergeLeads = fetchConciergeLeads;
+    window.filterLeads = filterLeads;
+    window.applyLeadsSearch = applyLeadsSearch;
+    window.updateLeadStatus = updateLeadStatus;
+    window.deleteLead = deleteLead;
+    window.clearAiChat = clearAiChat;
+    window.sendQuickPrompt = sendQuickPrompt;
+    window.sendAiChatMessage = sendAiChatMessage;
+    window.sendLastAiResponseToRealPhone = sendLastAiResponseToRealPhone;
+    window.sendContactListToWhatsAppPhone = sendContactListToWhatsAppPhone;
+    window.downloadContactListVcf = downloadContactListVcf;
+    window.copyBroadcastNumbers = copyBroadcastNumbers;
+    window.pushBroadcastFromBrowser = pushBroadcastFromBrowser;
+
     document.addEventListener('DOMContentLoaded', () => {
       loadGeminiConfig();
+      loadConciergePdfConfig();
+      fetchConciergeLeads();
+      // Auto-refresh leads every 10 seconds
+      if (window._conciergeLeadsInterval) clearInterval(window._conciergeLeadsInterval);
+      window._conciergeLeadsInterval = setInterval(() => fetchConciergeLeads(false), 10000);
     });
 
 </script>

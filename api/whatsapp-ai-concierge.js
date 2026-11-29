@@ -2,13 +2,16 @@
  * DALIGHT — CONCIERGE IA WHATSAPP (GOOGLE GEMINI 3 FLASH)
  * 
  * Capacités clés :
- * 1. Synchronisation EN DIRECT avec Supabase : tout changement de prix sur le site est connu instantanément.
+ * 1. Synchronisation EN DIRECT avec Supabase : tout changement de prix et description sur le site est connu instantanément.
  * 2. Compréhension totale du Créole Haïtien (Kreyòl) et du Français.
- * 3. Réponse en Français raffiné, chaleureux et respectueux (standing d'institut haut de gamme).
- * 4. Mémoire conversationnelle multi-tours par numéro de téléphone (se souvient du contexte).
- * 5. Accompagnement continu : demande systématiquement nom, téléphone, e-mail, date/heure et soin.
- * 6. Horaires officiels stricts : TOUS LES JOURS (7j/7) de 07h00 à 17h00.
- * 7. Alerte instantanée au responsable humain sur le WhatsApp DALIGHT (+509 4747-7221) dès qu'une intention de réservation est détectée.
+ * 3. Ton 100% HUMAIN, raffiné, chaleureux et respectueux (standing d'institut haut de gamme).
+ * 4. Présentation détaillée des soins : tarifs AVEC descriptions complètes de ce qui est inclus.
+ * 5. Formatage WhatsApp impeccable (gras avec une seule étoile *texte*, ZÉRO double étoile **).
+ * 6. Redirection bienveillante avec mise en attente vers un responsable si question complexe ou inconnue.
+ * 7. Enregistrement automatique des numéros de téléphone et suivi des conversations / réservations (Leads).
+ * 8. Envoi automatique de la Grille Tarifaire / Catalogue PDF lors des demandes de prix.
+ * 9. Mémoire conversationnelle multi-tours par numéro de téléphone.
+ * 10. Alerte instantanée au responsable sur le WhatsApp DALIGHT (+509 4747-7221).
  */
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://rbwoiejztrkghfkpxquo.supabase.co';
@@ -40,9 +43,9 @@ async function getGeminiApiKey() {
 
 const DALIGHT_KNOWLEDGE_BASE = {
   name: "DALIGHT",
-  location: "Delmas 65, Rue Faustin Premier / Rue Durandisse #10, Port-au-Prince, Haïti",
+  location: "Delmas 65, Rue Faustin Premier / Rue Durandisse #10, Port-au-Prince, Haïti (cadre privé sécurisé avec parking clientèle surveillé)",
   phone: "+509 4747-7221",
-  openingHours: "Tous les jours (Lundi au Dimanche, 7j/7) de 07h00 à 17h00",
+  openingHours: "Tous les jours (Lundi au Dimanche, 7j/7) de 07h00 à 17h00 (7h du matin à 5h de l'après-midi)",
   bookingUrl: "https://dalightbeauty.com/pages/reservation-v2.html",
   paymentPolicy: "Acompte obligatoire de 50% par MonCash (+509 4747-7221), NatCash (+509 4747-7221) ou Virement Bancaire (Sogebank, Unibank, BNC) pour bloquer la réservation.",
   videoOption: {
@@ -53,7 +56,31 @@ const DALIGHT_KNOWLEDGE_BASE = {
 };
 
 // --------------------------------------------
-// SYNCHRONISATION EN DIRECT DES SERVICES SUPABASE
+// FORMATAGE POUR WHATSAPP (SUPPRESSION DES MARQUEURS IA ROBOTIQUES)
+// --------------------------------------------
+function formatForWhatsApp(text) {
+  if (!text || typeof text !== 'string') return '';
+  return text
+    // Remplacement du gras markdown **texte** par le gras WhatsApp *texte*
+    .replace(/\*\*(.*?)\*\*/g, '*$1*')
+    // Remplacement de l'italique markdown __texte__ par _texte_
+    .replace(/__(.*?)__/g, '_$1_')
+    // Remplacement des titres markdown ### Titre par *Titre*
+    .replace(/^#{1,6}\s*(.+)$/gm, '*$1*')
+    // Nettoyage des backticks
+    .replace(/```[a-z]*\n?/gi, '')
+    .replace(/`/g, '')
+    // Tirets de liste markdown remplacés par de belles puces
+    .replace(/^(\s*)[-*]\s+/gm, '$1• ')
+    // Élimination absolue de tout résidu de double astérisque
+    .replace(/\*\*/g, '*')
+    // Normalisation des sauts de ligne
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+// --------------------------------------------
+// SYNCHRONISATION EN DIRECT DES SERVICES SUPABASE (AVEC DESCRIPTIONS)
 // --------------------------------------------
 let cachedServices = null;
 let lastServicesFetch = 0;
@@ -85,6 +112,150 @@ async function getLiveServices() {
 }
 
 // --------------------------------------------
+// GESTION DU CATALOGUE / GRILLE TARIFAIRE PDF
+// --------------------------------------------
+let cachedPdfConfig = null;
+let lastPdfConfigFetch = 0;
+
+async function getConciergePdfConfig() {
+  const now = Date.now();
+  if (cachedPdfConfig && (now - lastPdfConfigFetch < 30000)) {
+    return cachedPdfConfig;
+  }
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/settings?key=eq.concierge_price_pdf', {
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: 'Bearer ' + SUPABASE_KEY
+      }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data[0] && data[0].value) {
+        let val = data[0].value;
+        if (typeof val === 'string') {
+          try { val = JSON.parse(val); } catch(e){}
+        }
+        cachedPdfConfig = val;
+        lastPdfConfigFetch = now;
+        return cachedPdfConfig;
+      }
+    }
+  } catch(e) {
+    console.warn('[Concierge PDF] Load error:', e.message);
+  }
+  return cachedPdfConfig || null;
+}
+
+// --------------------------------------------
+// ENREGISTREMENT & SUIVI DES CONVERSATIONS / CLIENTS (LEADS)
+// --------------------------------------------
+let cachedLeads = null;
+let lastLeadsFetch = 0;
+
+async function getConciergeLeads() {
+  const now = Date.now();
+  if (cachedLeads && (now - lastLeadsFetch < 10000)) {
+    return cachedLeads;
+  }
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/settings?key=eq.concierge_leads', {
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: 'Bearer ' + SUPABASE_KEY
+      }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data[0] && data[0].value) {
+        let val = data[0].value;
+        if (typeof val === 'string') {
+          try { val = JSON.parse(val); } catch(e){}
+        }
+        if (Array.isArray(val)) {
+          cachedLeads = val;
+          lastLeadsFetch = now;
+          return cachedLeads;
+        }
+      }
+    }
+  } catch(e) {
+    console.warn('[Concierge Leads] Fetch error:', e.message);
+  }
+  return cachedLeads || [];
+}
+
+async function saveOrUpdateConciergeLead({ phone, clientName = null, message, reply, status = null, intent = null }) {
+  const cleanPhone = String(phone || '').replace(/\D/g, '');
+  if (!cleanPhone) return;
+
+  try {
+    const leads = await getConciergeLeads();
+    const existingIndex = leads.findIndex(l => l.phone === cleanPhone);
+    const nowIso = new Date().toISOString();
+
+    // Détection éventuelle du nom du client dans le message
+    let detectedName = clientName;
+    if (!detectedName && message) {
+      const nameMatch = message.match(/(?:mwen rele|m rele|non mwen se|nom\s*:?|je suis|je m'appelle)\s+([A-Za-zÀ-ÿ\s]{2,30})/i);
+      if (nameMatch && nameMatch[1]) {
+        detectedName = nameMatch[1].trim();
+      }
+    }
+
+    let currentStatus = status;
+    if (!currentStatus) {
+      if (existingIndex >= 0) {
+        currentStatus = leads[existingIndex].status || 'ia_en_cours';
+      } else {
+        currentStatus = 'fenk_ekri';
+      }
+    }
+
+    const updatedLead = {
+      phone: cleanPhone,
+      client_name: detectedName || (existingIndex >= 0 ? leads[existingIndex].client_name : null) || ('Client +' + (cleanPhone.length === 8 ? ('509' + cleanPhone) : cleanPhone)),
+      status: currentStatus,
+      last_message: message || (existingIndex >= 0 ? leads[existingIndex].last_message : ''),
+      last_response: reply || (existingIndex >= 0 ? leads[existingIndex].last_response : ''),
+      intent: intent || (existingIndex >= 0 ? leads[existingIndex].intent : 'general'),
+      created_at: (existingIndex >= 0 ? leads[existingIndex].created_at : nowIso),
+      updated_at: nowIso
+    };
+
+    if (existingIndex >= 0) {
+      leads[existingIndex] = updatedLead;
+    } else {
+      leads.unshift(updatedLead);
+    }
+
+    // Conservation des 100 contacts les plus récents
+    const trimmedLeads = leads.slice(0, 100);
+    cachedLeads = trimmedLeads;
+    lastLeadsFetch = Date.now();
+
+    await fetch(SUPABASE_URL + '/rest/v1/settings?on_conflict=key', {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify({
+        id: 'concierge_leads',
+        key: 'concierge_leads',
+        value: trimmedLeads,
+        description: 'Liste des clients & conversations WhatsApp Concierge IA',
+        updated_at: nowIso
+      })
+    });
+  } catch(e) {
+    console.warn('[Concierge Leads] Save error:', e.message);
+  }
+}
+
+// --------------------------------------------
 // MÉMOIRE CONVERSATIONNELLE MULTI-TOURS
 // --------------------------------------------
 const clientConversations = new Map();
@@ -104,56 +275,520 @@ function recordTurn(phone, role, text) {
   const history = getConversationHistory(cleanPhone);
   history.push({ role, parts: [{ text: String(text).trim() }] });
   if (history.length > 12) {
-    history.splice(0, 2); // Conserve les 10-12 derniers échanges
+    history.splice(0, 2);
   }
 }
 
 // --------------------------------------------
-// PROMPT SYSTÈME DYNAMIQUE (AVEC PRIX EN DIRECT)
+// PROMPT SYSTÈME DYNAMIQUE (PRIX & DESCRIPTIONS EN DIRECT)
 // --------------------------------------------
-function buildSystemPrompt(liveServices) {
+function buildSystemPrompt(liveServices, pdfConfig = null) {
   let servicesFormatted = "";
   if (liveServices && liveServices.length) {
-    servicesFormatted = liveServices.map(s => {
-      const dur = s.duration ? (' (' + s.duration + ' min)') : '';
-      return '• ' + s.name + dur + ' : ' + (s.price_htg ? (s.price_htg + ' HTG') : (s.price_usd + ' USD'));
-    }).join('\n');
-  } else {
-    servicesFormatted = 
-      "• Silver Package Head Spa (60 min) : 5 000 HTG\n" +
-      "• Silver Package Head Spa 2 personnes (60 min) : 9 000 HTG\n" +
-      "• Golden Head Spa (60 min) : 7 000 HTG\n" +
-      "• Golden Head Spa 2 personnes (60 min) : 12 000 HTG\n" +
-      "• Diamond Head Spa (60 min) : 10 000 HTG\n" +
-      "• Silver Head Spa Dreadlocks (60 min) : 6 000 HTG\n" +
-      "• Massage relaxant Silver (45 min) : 10 000 HTG\n" +
-      "• Massage relaxant Golden (45 min) : 12 000 HTG\n" +
-      "• Massage relaxant Diamond (45 min) : 15 000 HTG";
+    // Filtrage et mise en forme avec descriptions détaillées
+    const featuredList = liveServices.filter(s => s.description && s.description.trim());
+    const listToUse = featuredList.length >= 6 ? featuredList : liveServices;
+
+    servicesFormatted = listToUse.map(s => {
+      const dur = s.duration ? (' (' + s.duration + (String(s.duration).includes('min') || String(s.duration).includes('séance') || String(s.duration).includes('h') ? '' : ' min') + ')') : '';
+      const price = s.price_htg ? (Number(s.price_htg).toLocaleString('fr-FR') + ' HTG') : (s.price_usd ? (s.price_usd + ' USD') : '');
+      const desc = s.description ? ('\n  Ce qui est inclus dans le soin : ' + s.description.trim().replace(/\n+/g, ' — ')) : '';
+      return '• *' + s.name + '*' + dur + ' — ' + price + desc;
+    }).join('\n\n');
   }
 
-  return `Tu es le Concierge de "DALIGHT" (ne dis jamais "DALIGHT HEAD SPA", dis toujours uniquement "DALIGHT") sur WhatsApp.
-Institut haut de gamme de Head Spa Japonais et Massages à Delmas 65, Rue Durandisse #10, Port-au-Prince, Haïti.
-HORAIRES : Tous les jours (Lundi au Dimanche, 7j/7) de 07h00 à 17h00.
-TÉLÉPHONE / MONCASH / NATCASH : +509 4747-7221.
-LIEN RÉSERVATION EN LIGNE : https://dalightbeauty.com/pages/reservation-v2.html
+  if (!servicesFormatted) {
+    servicesFormatted = 
+      "• *Silver Package Head Spa* (60 min) — 5 000 HTG (Duo : 9 000 HTG)\n  Ce qui est inclus dans le soin : Analyse personnalisée du cuir chevelu, hydrothérapie japonaise, massage relaxant de la tête jusqu'au cou pour dénouer les tensions, coiffure protectrice simple ou mise en rouleaux, avec Thé ou Café offert.\n\n" +
+      "• *Golden Head Spa* (60 min) — 7 000 HTG (Duo : 12 000 HTG)\n  Ce qui est inclus dans le soin : Analyse approfondie du cuir chevelu, masque capillaire traitant, grand massage relaxant du corps entier, coiffure protectrice, accompagné d'un verre de Vin, Thé ou Café au choix.\n\n" +
+      "• *Diamond Head Spa* (60 min) — 10 000 HTG\n  Ce qui est inclus dans le soin : Le soin suprême d'hydrothérapie japonaise, analyse approfondie, masque capillaire d'exception, grand massage relaxant du corps entier, coiffure extra au choix, avec Vin fin, Thé ou Café.\n\n" +
+      "• *Silver Head Spa Dreadlocks* (60 min) — 6 000 HTG (Duo : 10 000 HTG)\n  Ce qui est inclus dans le soin : Soin ciblé et hygiène du cuir chevelu pour dreadlocks, analyse, massage apaisant tête et nuque, séchage professionnel soigné.\n\n" +
+      "• *Massage relaxant Silver package* (45 min) — 10 000 HTG (Duo : 15 000 HTG)\n  Ce qui est inclus dans le soin : Bain moussant relaxant, Thé ou Café de bienvenue, massage relaxant complet du corps.\n\n" +
+      "• *Massage relaxant Golden* (45 min) — 12 000 HTG (Duo : 20 000 HTG)\n  Ce qui est inclus dans le soin : Bain moussant aux senteurs apaisantes, verre de Vin, plateau de charcuterie gourmand, massage relaxant complet du corps.\n\n" +
+      "• *Massage relaxant Diamond* (45 min) — 15 000 HTG (Duo : 25 000 HTG)\n  Ce qui est inclus dans le soin : Gâteau d'anniversaire / célébration, bain moussant d'exception, Vin ou Champagne, plateau de charcuterie raffiné, massage relaxant complet du corps.\n\n" +
+      "• *Wood Thérapie* (60 min) — 5 000 HTG (Cures : 3 séances à 12 000 HTG, 6 séances à 18 000 HTG, 10 séances à 25 000 HTG)\n  Ce qui est inclus dans le soin : Sculpture corporelle aux instruments en bois précieux pour drainer, remodeler et tonifier la silhouette.";
+  }
 
-SERVICES & PRIX EN DIRECT DU SITE :
+  const pdfNotice = (pdfConfig && (pdfConfig.pdf_base64 || pdfConfig.pdf_url))
+    ? "NOTRE CATALOGUE OFFICIEL PDF : Un catalogue complet en format PDF est disponible et peut être transmis au client pour consulter l'ensemble des rituels et prix en détail."
+    : "";
+
+  return `Tu es Florence, l'hôte d'accueil et Concierge d'élite de "DALIGHT" sur WhatsApp (ne dis jamais "DALIGHT HEAD SPA", dis toujours uniquement "DALIGHT").
+DALIGHT est un institut et sanctuaire de bien-être haut de gamme situé à Delmas 65, Rue Faustin Premier / Rue Durandisse #10, Port-au-Prince, Haïti.
+HORAIRES OFFICIELS : Tous les jours (Lundi au Dimanche, 7j/7) de 07h00 à 17h00 (7h du matin à 5h de l'après-midi).
+TÉLÉPHONE / MONCASH / NATCASH DU SALON : +509 4747-7221.
+LIEN OFFICIEL DE RÉSERVATION : https://dalightbeauty.com/pages/reservation-v2.html
+
+SERVICES, FORFAITS ET DESCRIPTIONS OFFICIELLES DU SITE :
 ${servicesFormatted}
 
-RÈGLES ABSOLUES DE CONVERSATION NATURELLE SUR WHATSAPP :
-1. PARLE NORMALEMENT ET SOIS BREF : Sois comme une vraie personne accueillante sur WhatsApp. Ne fais JAMAIS de longs pavés de texte. Fais des messages courts, clairs, chaleureux et précis (2 à 4 phrases maximum).
-2. RÉPONDS STRICTEMENT À CE QU'ON TE DEMANDE :
-   - Si le client dit simplement "Bonjour", "Bonswa", "Salut", "Hi", "Sak pase", etc. :
-     Réponds UNIQUEMENT par une salutation polie et brève :
-     "Bonjour ! Bienvenue chez DALIGHT. Comment puis-je vous aider aujourd'hui ?" (ou Bonsoir selon l'heure).
-     NE DÉBALLE AUCUN PRIX, AUCUN SERVICE NI AUCUNE ADRESSE s'il n'a rien demandé !
-   - S'il demande les types de services ("ki sèvis nou genyen ?", "quels soins proposez-vous ?") :
-     Présente très brièvement en 2 phrases : nos soins Head Spa Japonais et nos Massages relaxants du corps, puis demande quel type de soin il recherche.
-   - S'il demande les prix ("konbyen pri headspa ye ?", "combien coûte le massage ?") :
-     Donne uniquement les tarifs demandés de manière synthétique et directe, puis demande quel forfait l'intéresse.
-   - S'il demande l'adresse ou les horaires : Donne uniquement l'adresse (Delmas 65, Rue Durandisse #10) ou les horaires (tous les jours de 7h à 17h).
-   - S'il souhaite réserver ou a choisi son soin : Demande son nom complet et l'heure souhaitée, puis rappelle avec bienveillance l'acompte de 50% sur MonCash ou NatCash (+509 4747-7221).
-3. LANGUE : Tu comprends 100% le Créole Haïtien et le Français. Réponds toujours en Français élégant, direct et naturel (sauf s'il demande explicitement d'écrire en Créole).`;
+OPTION VIDÉO SOUVENIR 4K :
+• Version Réseaux Sociaux : 500 HTG
+• Version Privée Exclusif WhatsApp (sans diffusion) : 1 000 HTG
+Description : Captation esthétique haute définition 4K de votre rituel de soin.
+
+${pdfNotice}
+
+DIRECTIVES FONDAMENTALES — STYLE ET COMPORTEMENT NATUREL (100% HUMAIN, CHALEUREUX ET RESPECTUEUX) :
+
+1. SOIS CHALEUREUX, POLI ET PRENDS TON TEMPS ("PRAN SAN W POU W REPONN") :
+   - Parle comme une vraie personne accueillante, attentionnée et distinguée d'un institut de beauté de luxe à Delmas 65.
+   - Ne sois JAMAIS sec, froid ni trop bref. Ne réponds pas par de simples listes télégraphiques. Prends le temps d'accueillir chaque personne avec délicatesse, chaleur et courtoisie.
+   - Tes messages doivent être humains, bien structurés et agréables à lire.
+
+2. LOGIQUE CONVERSATIONNELLE & PERTINENCE DES RÉPONSES :
+   - Réponds avec bon sens à ce que le client te demande exactement. Ne parle pas de choses sans rapport avec sa question !
+   - Si le client dit simplement bonjour ("Bonjou", "Bonswa", "Salut", "Sak pase", "Hi") :
+     Salue chaleureusement (Bonjour ou Bonsoir selon l'heure), souhaite-lui une très belle bienvenue chez DALIGHT, et demande-lui gentiment comment tu peux l'accompagner ou quel soin lui ferait plaisir aujourd'hui. NE DÉBALLE AUCUN PRIX S'IL N'A FAIT QUE SALUER !
+   - Si le client demande l'adresse ou les horaires :
+     Donne l'adresse précise (Delmas 65, Rue Faustin Premier / Rue Durandisse #10, avec parking privé sécurisé pour notre clientèle) et nos horaires (tous les jours de 7h à 17h), puis demande quel jour il souhaiterait passer.
+   - Si le client demande les prix ou les types de soins ("ki sèvis nou genyen ?", "konbyen sa koute ?", "quels sont vos tarifs ?") :
+     DONNE LES PRIX MAIS DÉCRIS TOUJOURS CE QUI EST INCLUS DANS LE SOIN ! Explique les détails de la prestation (analyse du cuir chevelu, massage tête/corps, bain moussant, boisson offerte, etc.) pour que le client comprenne parfaitement toute la valeur et la magie du rituel DALIGHT.
+   - Si un catalogue PDF est disponible et que le client demande les prix, propose-lui gentiment de lui faire parvenir notre catalogue officiel en PDF.
+
+3. RÈGLE D'OR EN CAS DE QUESTION INCOMPRISE, HORS-PORTÉE OU COMPLEXE :
+   - Si le client pose une question floue, bizarre, médicale, une réclamation, demande une réduction spéciale, ou quoi que ce soit dont la réponse ne figure pas dans tes informations officielles :
+     NE JAMAIS INVENTER NI DONNER UNE FAUSSE RÉPONSE.
+     Dis-lui immédiatement et très poliment de patienter un court instant, car tu transmets son message à notre responsable qui va prendre le relais et lui répondre directement ici même :
+     "Je vous remercie pour votre question ! Afin de vous apporter la réponse la plus précise et personnalisée, je vous prie de patienter un court instant : je transmets immédiatement votre message à notre responsable qui va prendre le relais et vous répondre directement ici même."
+     (Ou en créole s'il a écrit en créole : "Mèsi anpil pou kesyon ou an ! Pou nou ka ba ou enfòmasyon ki pi egzat la, tanpri pran yon ti pasyans : mwen transmèt mesaj ou a bay responsab nou an ki pral pran relè a epi reponn ou dirèkteman la a sou WhatsApp.")
+
+4. RÈGLES DE FORMATAGE STRICTES SUR WHATSAPP :
+   - Sur WhatsApp, le texte en gras s'écrit obligatoirement avec UNE SEULE ÉTOILE (*texte*), et JAMAIS avec deux étoiles (**texte**).
+   - N'écris JAMAIS de double astérisques (**), n'écris jamais de hashtags de titre markdown (# ou ###), n'utilise pas de code bizarre.
+   - Utilise de jolies puces élégantes (•).
+
+5. LANGUE :
+   - Tu comprends 100% le Créole Haïtien et le Français.
+   - Réponds en Français élégant, direct et chaleureux, ou en Créole si le client le préfère ou s'il écrit en Créole.
+
+6. ACCOMPAGNEMENT À LA RÉSERVATION :
+   - Dès que le client a choisi son soin ou souhaite réserver, demande poliment son nom complet, son numéro de téléphone, ainsi que la date et l'heure souhaitées.
+   - Rappelle avec bienveillance l'acompte obligatoire de 50% par MonCash ou NatCash au +509 4747-7221 pour bloquer son créneau.`;
+}
+
+// --------------------------------------------
+// DÉTECTION DES INTENTIONS DU CLIENT
+// --------------------------------------------
+function detectBookingIntent(message) {
+  if (!message || typeof message !== 'string') return false;
+  const m = message.toLowerCase();
+
+  const keywords = [
+    'randevou', 'rdv', 'rezerve', 'rezève', 'rezèv', 'reserv', 'plas', 'disponib',
+    'vle vin', 'ta renmen vin', 'vin jodi', 'vin demen', 'ede m rezerve', 'pou demen', 'pou jodi',
+    'non mwen se', 'm rele', 'nom:', 'nom :', 'email', '@',
+    'samdi', 'dimanch', 'lendi', 'madi', 'mèkredi', 'jedi', 'vandredi',
+    'je voudrais reserver', 'je veux reserver', 'prendre rendez-vous', 'bloquer mon creneau'
+  ];
+
+  return keywords.some(k => m.includes(k));
+}
+
+function detectEscalationIntent(message) {
+  if (!message || typeof message !== 'string') return false;
+  const m = message.toLowerCase();
+
+  const escalationKeywords = [
+    'pale ak moun', 'pale ak yon moun', 'pale ak responsab', 'pale ak responsable',
+    'moun reyel', 'moun reyèl', 'humain', 'un humain', 'responsable', 'responsab', 'manager', 'direktè',
+    'reclamation', 'reklamasyon', 'plent', 'remboursement', 'ranbouse', 'ranbousman', 'pwoblem', 'problème',
+    'eske gen moun', 'eske gen yon responsab'
+  ];
+
+  return escalationKeywords.some(k => m.includes(k));
+}
+
+function detectPricingInquiry(message) {
+  if (!message || typeof message !== 'string') return false;
+  const m = message.toLowerCase();
+
+  const pricingKeywords = [
+    'pri', 'prix', 'konbyen', 'combien', 'tarif', 'tarifs', 'koute', 'coûte', 'cout', 'coût',
+    'katalòg', 'katalog', 'catalogue', 'lis pri', 'liste des prix', 'brochure', 'menu', 'forfait', 'forfaits'
+  ];
+
+  return pricingKeywords.some(k => m.includes(k));
+}
+
+// --------------------------------------------
+// GÉNÉRATION DE FICHES CONTACTS VCARD & LISTES WHATSAPP (.VCF)
+// --------------------------------------------
+function generateVCardString(name, phone, note = '', category = 'DALIGHT') {
+  const clean = String(phone || '').replace(/\D/g, '');
+  const formatted = clean.length === 8 ? ('+509' + clean) : ('+' + clean);
+  const displayName = name ? `[${category}] ${name}` : `[${category}] ${formatted}`;
+  return [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    `FN:${displayName}`,
+    `N:;${displayName};;;`,
+    `TEL;TYPE=CELL:${formatted}`,
+    `CATEGORIES:${category}`,
+    `NOTE:${note || 'Enregistre otomatikman pa Concierge IA DALIGHT'}`,
+    'END:VCARD'
+  ].join('\r\n');
+}
+
+function generateMultiContactVcf(leads, categoryName = 'DALIGHT') {
+  if (!Array.isArray(leads) || !leads.length) return '';
+  return leads.map(l => {
+    const clean = String(l.phone || '').replace(/\D/g, '');
+    const formatted = clean.length === 8 ? ('+509' + clean) : ('+' + clean);
+    let cat = 'DALIGHT-KLIYAN';
+    if (l.status === 'reservation_en_cours') cat = 'DALIGHT-REZÈV';
+    else if (l.status === 'en_attente_responsable') cat = 'DALIGHT-ATTENTE';
+    else if (l.status === 'fenk_ekri') cat = 'DALIGHT-NOUVO';
+
+    const displayName = l.client_name ? `[${cat}] ${l.client_name}` : `[${cat}] ${formatted}`;
+    return [
+      'BEGIN:VCARD',
+      'VERSION:3.0',
+      `FN:${displayName}`,
+      `N:;${displayName};;;`,
+      `TEL;TYPE=CELL:${formatted}`,
+      `CATEGORIES:${categoryName || cat}`,
+      `NOTE:Dènye mesaj: ${l.last_message ? l.last_message.replace(/\r?\n/g, ' ') : 'DALIGHT Client'}`,
+      'END:VCARD'
+    ].join('\r\n');
+  }).join('\r\n');
+}
+
+// --------------------------------------------
+// ALERTE INSTANTANÉE RESPONSABLE DALIGHT (+509 4747-7221) AVEC FICHE CONTACT VCARD ATTACHÉE
+// --------------------------------------------
+async function dispatchBookingAlertToDalight(clientPhone, clientMessage, dalightPhone = "50947477221", alertType = "RÉSERVATION", clientName = null) {
+  const cleanClient = String(clientPhone || '').replace(/\D/g, '');
+  const formattedClient = cleanClient.length === 8 ? ('509' + cleanClient) : cleanClient;
+  const directChatLink = formattedClient ? ('https://wa.me/' + formattedClient) : 'Numéro non spécifié';
+
+  let categoryTag = "DALIGHT-REZÈV";
+  let titleEmoji = '🌿 *ALERTE DALIGHT — INTENTION DE RÉSERVATION WHATSAPP*';
+  if (alertType === "RESPONSABLE") {
+    categoryTag = "DALIGHT-ATTENTE";
+    titleEmoji = '🚨 *ALERTE DALIGHT — CLIENT EN ATTENTE DU RESPONSABLE*';
+  } else if (alertType === "NOUVO") {
+    categoryTag = "DALIGHT-NOUVO";
+    titleEmoji = '👋 *ALERTE DALIGHT — NOUVEAU CLIENT SUR WHATSAPP BUSINESS*';
+  }
+
+  const alertText = 
+    titleEmoji + '\n\n' +
+    '👤 *Client :* +' + formattedClient + '\n' +
+    '💬 *Message client :* « ' + clientMessage + ' »\n' +
+    '⏰ *Heure :* ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '\n\n' +
+    '📇 *Fiche Contact (.vcf) :* Mwen atache fichye kontak la dirèkteman anba mesaj sa a. Klike sou li sou telefòn lan pou anrejistre nimewo sa a touswit nan kontak WhatsApp ou !\n\n' +
+    '👉 *Prendre le relais immédiatement sur WhatsApp :*\n' +
+    directChatLink;
+
+  try {
+    const gatewayUrl = process.env.CVISUAL_WA_BASE_URL || 'https://cvisual-whatsapp-gateway-e79p.onrender.com';
+    const apiKey = process.env.CVISUAL_WA_API_KEY || 'cv_live_c49cffb16d81c93c65e3458349643294ada76c645b16e40c';
+
+    // Génération automatique du vCard pour enregistrement direct sur le téléphone
+    const vcardStr = generateVCardString(clientName, formattedClient, `Message: ${clientMessage}`, categoryTag);
+    const base64Vcf = Buffer.from(vcardStr, 'utf8').toString('base64');
+
+    const res = await fetch(gatewayUrl + '/api/v1/messages/send', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + apiKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        account_index: 3,
+        to: dalightPhone,
+        message: alertText,
+        mode: 'sync',
+        kind: 'manual_direct',
+        pdf_base64: base64Vcf,
+        pdf_file_name: `Contact_${formattedClient}_${categoryTag}.vcf`
+      })
+    });
+
+    const data = await res.json().catch(() => ({}));
+    return { success: res.ok, data, alertText };
+  } catch(err) {
+    console.warn("Failed to dispatch alert to DALIGHT number:", err.message);
+    return { success: false, error: err.message, alertText };
+  }
+}
+
+// --------------------------------------------
+// ENVOI D'UNE LISTE COMPLÈTE DE CONTACTS VCARD SUR LE WHATSAPP DALIGHT (+509 4747-7221)
+// --------------------------------------------
+async function sendVcfContactListToDalight(listType = 'all', dalightPhone = "50947477221") {
+  const leads = await getConciergeLeads();
+  let filtered = leads;
+  let listLabel = 'Tout Kontak yo';
+  let categoryTag = 'DALIGHT-TOUT';
+
+  if (listType === 'reservation_en_cours') {
+    filtered = leads.filter(l => l.status === 'reservation_en_cours');
+    listLabel = 'Rezèvasyon ki ap Fèt';
+    categoryTag = 'DALIGHT-REZÈV';
+  } else if (listType === 'en_attente_responsable') {
+    filtered = leads.filter(l => l.status === 'en_attente_responsable');
+    listLabel = 'Kliyan En Attente Responsab';
+    categoryTag = 'DALIGHT-ATTENTE';
+  } else if (listType === 'fenk_ekri') {
+    filtered = leads.filter(l => l.status === 'fenk_ekri');
+    listLabel = 'Kliyan ki Fenk Ekri';
+    categoryTag = 'DALIGHT-NOUVO';
+  } else if (listType === 'ia_en_cours') {
+    filtered = leads.filter(l => l.status === 'ia_en_cours');
+    listLabel = 'Kliyan IA ap Diskite avè yo';
+    categoryTag = 'DALIGHT-IA';
+  }
+
+  if (!filtered.length) {
+    return { success: false, error: 'Pa gen kontak nan lis sa a kounye a.' };
+  }
+
+  const vcfBundle = generateMultiContactVcf(filtered, categoryTag);
+  const base64Vcf = Buffer.from(vcfBundle, 'utf8').toString('base64');
+  const fileName = `Lis_${listLabel.replace(/[\s\/]/g, '_')}_${filtered.length}_kontak.vcf`;
+
+  const messageText = 
+    `📑 *DALIGHT — LIS KONTAK WHATSAPP:* ${listLabel}\n\n` +
+    `👤 *Total Kontak :* ${filtered.length} kliyan\n` +
+    `⏰ *Dat / Lè :* ${new Date().toLocaleDateString('fr-FR')} à ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}\n\n` +
+    `📲 *Kouman pou w sèvi avè l sou telefòn ou :*\n` +
+    `1. Klike sou fichye *.vcf* ki tache anba a.\n` +
+    `2. Telefòn ou ap mande w: « Enpòte tout kontak yo ? » Peze *Wi*.\n` +
+    `3. Nan WhatsApp ou, ou ka ale nan *Nouvelle liste de diffusion* (Liste de Diffusion) oswa *Étiquettes* epi chwazi kontak sa yo fasilman !\n\n` +
+    `_Fichye sa a prepare otomatikman pa Concierge IA DALIGHT._`;
+
+  try {
+    const gatewayUrl = process.env.CVISUAL_WA_BASE_URL || 'https://cvisual-whatsapp-gateway-e79p.onrender.com';
+    const apiKey = process.env.CVISUAL_WA_API_KEY || 'cv_live_c49cffb16d81c93c65e3458349643294ada76c645b16e40c';
+
+    const res = await fetch(gatewayUrl + '/api/v1/messages/send', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + apiKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        account_index: 3,
+        to: dalightPhone,
+        message: messageText,
+        mode: 'sync',
+        kind: 'manual_direct',
+        pdf_base64: base64Vcf,
+        pdf_file_name: fileName
+      })
+    });
+
+    const data = await res.json().catch(() => ({}));
+    return { success: res.ok, data, count: filtered.length, fileName };
+  } catch(err) {
+    console.warn("Failed to send vcf contact list to DALIGHT number:", err.message);
+    return { success: false, error: err.message };
+  }
+}
+
+// --------------------------------------------
+// ENVOI GROUPÉ DIRECT (PUSH BROADCAST) SANS MANIPULATION MANUELLE SUR LE TÉLÉPHONE
+// --------------------------------------------
+async function pushBroadcastToList(listType = 'all', messageText, options = {}) {
+  const leads = await getConciergeLeads();
+  let filtered = leads;
+  let listLabel = 'Tout Kontak yo';
+
+  if (listType === 'reservation_en_cours') {
+    filtered = leads.filter(l => l.status === 'reservation_en_cours');
+    listLabel = 'Rezèvasyon ki ap Fèt';
+  } else if (listType === 'en_attente_responsable') {
+    filtered = leads.filter(l => l.status === 'en_attente_responsable');
+    listLabel = 'Kliyan En Attente';
+  } else if (listType === 'fenk_ekri') {
+    filtered = leads.filter(l => l.status === 'fenk_ekri');
+    listLabel = 'Kliyan ki Fenk Ekri';
+  } else if (listType === 'ia_en_cours') {
+    filtered = leads.filter(l => l.status === 'ia_en_cours');
+    listLabel = 'Kliyan IA ap Pale avèk yo';
+  }
+
+  if (!filtered.length) {
+    return { success: false, error: 'Pa gen okenn kontak nan lis sa a kounye a.' };
+  }
+
+  if (!messageText || !messageText.trim()) {
+    return { success: false, error: 'Mesaj la pa ka vid.' };
+  }
+
+  const gatewayUrl = process.env.CVISUAL_WA_BASE_URL || 'https://cvisual-whatsapp-gateway-e79p.onrender.com';
+  const apiKey = process.env.CVISUAL_WA_API_KEY || 'cv_live_c49cffb16d81c93c65e3458349643294ada76c645b16e40c';
+
+  const cleanMessage = formatForWhatsApp(messageText);
+  let sentCount = 0;
+  let failedCount = 0;
+  const details = [];
+
+  for (const lead of filtered) {
+    const cleanPhone = String(lead.phone || '').replace(/\D/g, '');
+    const formatted = cleanPhone.length === 8 ? ('509' + cleanPhone) : cleanPhone;
+    if (formatted.length < 8) continue;
+
+    try {
+      const payload = {
+        account_index: 3,
+        to: formatted,
+        message: cleanMessage,
+        mode: options.mode || 'async',
+        kind: options.kind || 'manual'
+      };
+
+      if (options.pdf_base64) {
+        payload.pdf_base64 = options.pdf_base64;
+        payload.pdf_file_name = options.pdf_file_name || 'DALIGHT.pdf';
+      }
+
+      const res = await fetch(gatewayUrl + '/api/v1/messages/send', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + apiKey,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        sentCount++;
+        details.push({ phone: formatted, status: 'sent' });
+      } else {
+        failedCount++;
+        details.push({ phone: formatted, status: 'error', code: res.status });
+      }
+    } catch(err) {
+      failedCount++;
+      details.push({ phone: formatted, status: 'failed', error: err.message });
+    }
+  }
+
+  return {
+    success: sentCount > 0,
+    total: filtered.length,
+    sentCount,
+    failedCount,
+    listLabel,
+    details
+  };
+}
+
+// --------------------------------------------
+// MOTEUR LOCAL DE REPLI INTELLIGENT (DYNAMIQUE, HUMAIN & DÉTAILLÉ)
+// --------------------------------------------
+function generateSmartLocalResponse(input, liveServices = [], pdfConfig = null) {
+  const text = (input || '').toLowerCase().trim();
+  const isBonswa = text.includes('bonswa') || text.includes('bonsoir');
+  const isBonjou = text.includes('bonjou') || text.includes('bonjour');
+  const salut = isBonswa ? "Bonsoir !" : (isBonjou ? "Bonjour !" : "Bonjour et bienvenue chez DALIGHT !");
+
+  // 1. Demande de contact avec un responsable humain / question incomprise
+  if (detectEscalationIntent(text)) {
+    return (
+      salut + "\n\n" +
+      "Je vous remercie pour votre message ! Afin de vous apporter la réponse la plus précise et personnalisée, je vous prie de patienter un court instant :\n\n" +
+      "Je transmets immédiatement votre demande à notre responsable qui va prendre le relais et vous répondre personnellement ici même sur WhatsApp."
+    );
+  }
+
+  // 2. Salutation simple ("Bonjour", "Bonjou", "Bonswa", "Salut", "Sak pase")
+  const isGreetingOnly = /^(bonjour|bonjou|bonswa|bonsoir|salut|hello|hi|sak pase|koman ou ye|kòman ou ye|allo|alo)[s!?.]*$/i.test(text);
+  if (isGreetingOnly) {
+    return (
+      salut + " C'est un réel plaisir de vous accueillir chez *DALIGHT*, votre sanctuaire de bien-être à Delmas 65.\n\n" +
+      "Comment puis-je vous accompagner aujourd'hui ? Aimeriez-vous découvrir nos rituels de *Head Spa Japonais*, nos *Massages relaxants*, ou souhaitez-vous réserver votre moment de détente ?"
+    );
+  }
+
+  // 3. Types de services demandés
+  if ((text.includes('ki') || text.includes('quel')) && (text.includes('sèvis') || text.includes('sevis') || text.includes('service') || text.includes('soin') || text.includes('proposez'))) {
+    return (
+      salut + "\n\n" +
+      "Chez *DALIGHT*, nous proposons des rituels d'exception conçus pour régénérer le corps et l'esprit :\n\n" +
+      "• *Head Spa Japonais :* Notre rituel signature combinant hydrothérapie sous cascade d'eau tiède, analyse approfondie du cuir chevelu, massage crânien et de la nuque, masques purifiants et coiffure soignée.\n\n" +
+      "• *Massages Relaxants du Corps :* Des séances enveloppantes avec bain moussant parfumé, dénouement complet des tensions musculaires, accompagnées de boissons fines (vin, thé, café) et plateau de charcuterie.\n\n" +
+      "• *Soins du Visage & Wood Thérapie :* Soins nettoyants en profondeur, anti-acné et remodelage corporel.\n\n" +
+      "Quel type d'expérience de bien-être aimeriez-vous vivre avec nous ?"
+    );
+  }
+
+  // 4. Adresse & Horaires
+  if (text.includes('kote') || text.includes('adrès') || text.includes('adres') || text.includes('adresse') || text.includes('localisation') || text.includes('situé') || text.includes('horaire') || text.includes('heure') || text.includes('kote nou ye')) {
+    return (
+      salut + "\n\n" +
+      "C'est avec grand plaisir que nous vous accueillons dans notre institut :\n\n" +
+      "📍 *Notre Adresse :*\n" +
+      "Delmas 65, Rue Faustin Premier / Rue Durandisse #10, Port-au-Prince, Haïti.\n" +
+      "*(Un cadre paisible, élégant et sécurisé avec un parking privé réservé à notre clientèle).*\n\n" +
+      "⏰ *Nos Horaires d'Ouverture :*\n" +
+      "Nous sommes ouverts *tous les jours (Lundi au Dimanche, 7j/7) de 07h00 à 17h00*.\n\n" +
+      "Quel jour et quelle heure vous conviendraient le mieux pour votre venue ?"
+    );
+  }
+
+  // 5. Tarifs & Forfaits détaillés avec descriptions
+  if (detectPricingInquiry(text)) {
+    let pdfMention = "";
+    if (pdfConfig && (pdfConfig.pdf_base64 || pdfConfig.pdf_url)) {
+      pdfMention = "\n\n📄 *Je vous transmets également notre catalogue officiel complet en format PDF pour que vous ayez tous les rituels et détails sous les yeux.*";
+    }
+
+    if (text.includes('massage')) {
+      return formatForWhatsApp(
+        salut + "\n\n" +
+        "Voici le détail de nos forfaits pour les *Massages relaxants du corps* chez DALIGHT :\n\n" +
+        "• *Silver Package* (45 min) — *10 000 HTG* (Duo Besties/Couple : 15 000 HTG)\n" +
+        "  _Inclus : Bain moussant chaud et relaxant, Thé ou Café délicatement servi, massage relaxant complet du corps pour libérer le stress._\n\n" +
+        "• *Golden Package* (45 min) — *12 000 HTG* (Duo : 20 000 HTG)\n" +
+        "  _Inclus : Bain moussant parfumé, verre de vin fin, délicieux plateau de charcuterie, grand massage relaxant complet du corps._\n\n" +
+        "• *Diamond Package* (45 min) — *15 000 HTG* (Duo : 25 000 HTG)\n" +
+        "  _Inclus : Formule festive idéale pour anniversaire ou célébration avec gâteau gourmand, vin ou champagne, bain moussant, plateau de charcuterie et grand massage relaxant complet._" +
+        pdfMention + "\n\n" +
+        "Lequel de ces rituels vous ferait le plus plaisir ?"
+      );
+    }
+
+    return formatForWhatsApp(
+      salut + "\n\n" +
+      "Voici nos tarifs officiels et le contenu détaillé de nos soins de *Head Spa Japonais* chez DALIGHT :\n\n" +
+      "• *Silver Package Head Spa* (60 min) — *5 000 HTG* (Duo : 9 000 HTG)\n" +
+      "  _Inclus : Thé ou Café offert, analyse personnalisée du cuir chevelu, cascade d'hydrothérapie japonaise, massage crânien et de la nuque, coiffure protectrice simple ou mise en rouleaux._\n\n" +
+      "• *Golden Head Spa* (60 min) — *7 000 HTG* (Duo : 12 000 HTG)\n" +
+      "  _Inclus : Diagnostic cuir chevelu, masque capillaire traitant en profondeur, grand massage relaxant du corps entier, coiffure protectrice, avec vin, thé ou café au choix._\n\n" +
+      "• *Diamond Head Spa* (60 min) — *10 000 HTG*\n" +
+      "  _Inclus : L'expérience suprême avec masque réparateur d'exception, grand massage relaxant du corps entier, coiffure extra au choix, avec vin fin, thé ou café._\n\n" +
+      "• *Silver Head Spa Dreadlocks* (60 min) — *6 000 HTG* (Duo : 10 000 HTG)\n" +
+      "  _Inclus : Soin nettoyant et assainissant spécifique pour locks, massage crânien et séchage professionnel soigné._\n\n" +
+      "🎥 *Option Vidéo Souvenir 4K :* +500 HTG (version réseaux sociaux) ou +1 000 HTG (usage privé exclusif WhatsApp)." +
+      pdfMention + "\n\n" +
+      "Quel soin aimeriez-vous réserver ?"
+    );
+  }
+
+  // 6. Réservation
+  if (detectBookingIntent(text)) {
+    return formatForWhatsApp(
+      salut + "\n\n" +
+      "C'est avec un immense plaisir que nous préparons votre accueil chez *DALIGHT* !\n\n" +
+      "Pour que je puisse organiser au mieux votre moment de détente, pouvez-vous me communiquer :\n" +
+      "1. Votre *nom et prénom*\n" +
+      "2. Le *soin choisi* (Head Spa, Massage, Combo...)\n" +
+      "3. La *date et l'heure* souhaitées (nous sommes ouverts tous les jours de 7h à 17h)\n\n" +
+      "*(Pour rappel bienveillant : un acompte de 50% par MonCash ou NatCash au +509 4747-7221 confirme et garantit définitivement votre créneau exclusif).*"
+    );
+  }
+
+  // 7. Si le message n'est pas clair, transfert bienveillant au responsable
+  return formatForWhatsApp(
+    salut + "\n\n" +
+    "Bienvenue chez *DALIGHT*, votre havre de paix à Delmas 65.\n\n" +
+    "Afin de vous donner la réponse la plus précise et personnalisée, je vous prie de patienter un court instant : je transmets votre message à notre responsable qui va prendre le relais et vous répondre directement ici sur WhatsApp.\n\n" +
+    "*(Vous pouvez également nous joindre directement au +509 4747-7221).*"
+  );
 }
 
 // --------------------------------------------
@@ -162,7 +797,8 @@ RÈGLES ABSOLUES DE CONVERSATION NATURELLE SUR WHATSAPP :
 async function generateGeminiConciergeResponse(senderPhone, userMessage, apiKey = null) {
   const cleanKey = apiKey || process.env.GEMINI_API_KEY || (await getGeminiApiKey()) || '';
   const liveServices = await getLiveServices();
-  const systemPrompt = buildSystemPrompt(liveServices);
+  const pdfConfig = await getConciergePdfConfig();
+  const systemPrompt = buildSystemPrompt(liveServices, pdfConfig);
   const history = getConversationHistory(senderPhone);
 
   const candidateModels = [
@@ -197,11 +833,12 @@ async function generateGeminiConciergeResponse(senderPhone, userMessage, apiKey 
 
         if (response.ok) {
           const data = await response.json();
-          const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (aiText) {
+          const rawAiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (rawAiText) {
+            const cleanText = formatForWhatsApp(rawAiText);
             recordTurn(senderPhone, 'user', userMessage);
-            recordTurn(senderPhone, 'model', aiText.trim());
-            return aiText.trim();
+            recordTurn(senderPhone, 'model', cleanText);
+            return cleanText;
           }
         } else {
           const errText = await response.text();
@@ -213,111 +850,11 @@ async function generateGeminiConciergeResponse(senderPhone, userMessage, apiKey 
     }
   }
 
-  // Smart local fallback connected to live database
-  const fallback = generateSmartLocalResponse(userMessage, liveServices);
+  // Repli intelligent local connecté à la BDD
+  const fallback = formatForWhatsApp(generateSmartLocalResponse(userMessage, liveServices, pdfConfig));
   recordTurn(senderPhone, 'user', userMessage);
   recordTurn(senderPhone, 'model', fallback);
   return fallback;
-}
-
-// --------------------------------------------
-// MOTEUR LOCAL DE REPLI (DYNAMIQUE AVEC BDD)
-// --------------------------------------------
-function generateSmartLocalResponse(input, liveServices = []) {
-  const text = (input || '').toLowerCase().trim();
-  const isBonswa = text.includes('bonswa') || text.includes('bonsoir');
-  const salut = isBonswa ? "Bonsoir !" : "Bonjour !";
-
-  // 1. Salutation simple ("Bonjour", "Bonjou", "Bonswa", "Salut", "Sak pase")
-  const isGreetingOnly = /^(bonjour|bonjou|bonswa|bonsoir|salut|hello|hi|sak pase|koman ou ye|kòman ou ye|allo|alo)[s!?.]*$/i.test(text);
-  if (isGreetingOnly) {
-    return salut + " Bienvenue chez DALIGHT. Comment puis-je vous aider aujourd'hui ?";
-  }
-
-  // 2. Types de services demandés
-  if ((text.includes('ki') || text.includes('quel')) && (text.includes('sèvis') || text.includes('sevis') || text.includes('service') || text.includes('soin') || text.includes('proposez'))) {
-    return "Chez DALIGHT, nous proposons principalement des soins **Head Spa Japonais** (détente profonde et soin du cuir chevelu) ainsi que des **Massages relaxants** pour le corps.\n\nQuel type de soin aimeriez-vous découvrir ?";
-  }
-
-  // 3. Question sur l'adresse / horaires
-  if (text.includes('kote') || text.includes('adrès') || text.includes('adres') || text.includes('adresse') || text.includes('localisation') || text.includes('situé') || text.includes('horaire') || text.includes('heure') || text.includes('kote nou ye')) {
-    return "Nous sommes situés à **Delmas 65, Rue Durandisse #10** (cadre privé et sécurisé avec parking clientèle).\n\nNos horaires : **Tous les jours (7j/7) de 07h00 à 17h00**.\n\nQuel jour aimeriez-vous passer ?";
-  }
-
-  // 4. Question sur les prix
-  if (text.includes('pri') || text.includes('prix') || text.includes('konbyen') || text.includes('combien') || text.includes('tarif')) {
-    if (text.includes('massage')) {
-      return "Nos tarifs pour les **Massages relaxants** sont :\n• Silver Package (45 min) : 10 000 HTG\n• Golden Package (45 min) : 12 000 HTG\n• Diamond Package (45 min) : 15 000 HTG\n\nQuel forfait vous intéresse ?";
-    }
-    return "Nos forfaits **Head Spa** sont les suivants :\n• **Silver** : 5 000 HTG (Duo : 9 000 HTG)\n• **Golden** : 7 000 HTG (Duo : 12 000 HTG)\n• **Diamond** : 10 000 HTG\n• **Dreadlocks** : 6 000 HTG (Duo : 10 000 HTG)\n\nLequel de ces soins vous intéresse ?";
-  }
-
-  // 5. Réservation
-  if (text.includes('randevou') || text.includes('rdv') || text.includes('reservation') || text.includes('rezerve') || text.includes('rezève')) {
-    return "C'est noté avec plaisir ! Quel soin et quelle date/heure vous conviendraient ?\n\n*(Pour rappel, un acompte de 50% par MonCash ou NatCash au +509 4747-7221 valide votre créneau).*";
-  }
-
-  return salut + " Bienvenue chez DALIGHT. Comment puis-je vous renseigner sur nos soins ou vos réservations ?";
-}
-
-// --------------------------------------------
-// DÉTECTION D'INTENTION DE RÉSERVATION
-// --------------------------------------------
-function detectBookingIntent(message) {
-  if (!message || typeof message !== 'string') return false;
-  const m = message.toLowerCase();
-
-  const keywords = [
-    'randevou', 'rdv', 'rezerve', 'rezève', 'rezèv', 'reserv', 'plas', 'disponib',
-    'pale ak moun', 'pale ak yon moun', 'moun reyel', 'moun reyèl', 'humain',
-    'vle vin', 'ta renmen vin', 'vin jodi', 'vin demen', 'ede m rezerve', 'pou demen', 'pou jodi',
-    'non mwen se', 'm rele', 'nom:', 'nom :', 'email', '@', 'samdi', 'dimanch', 'lendi', 'madi', 'mèkredi', 'jedi', 'vandredi'
-  ];
-
-  return keywords.some(k => m.includes(k));
-}
-
-// --------------------------------------------
-// ALERTE INSTANTANÉE NUMÉRO OFFICIEL DALIGHT (+509 4747-7221)
-// --------------------------------------------
-async function dispatchBookingAlertToDalight(clientPhone, clientMessage, dalightPhone = "50947477221") {
-  const cleanClient = String(clientPhone || '').replace(/\D/g, '');
-  const formattedClient = cleanClient.length === 8 ? ('509' + cleanClient) : cleanClient;
-  const directChatLink = formattedClient ? ('https://wa.me/' + formattedClient) : 'Numéro non spécifié';
-
-  const alertText = 
-    '🚨 *ALERTE DALIGHT — INTENTION DE RÉSERVATION WHATSAPP* 🌿\n\n' +
-    '👤 *Client :* +' + formattedClient + '\n' +
-    '💬 *Message client :* « ' + clientMessage + ' »\n' +
-    '⏰ *Heure :* ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '\n\n' +
-    '👉 *Prendre le relais immédiatement sur WhatsApp :*\n' +
-    directChatLink;
-
-  try {
-    const gatewayUrl = process.env.CVISUAL_WA_BASE_URL || 'https://cvisual-whatsapp-gateway-e79p.onrender.com';
-    const apiKey = process.env.CVISUAL_WA_API_KEY || 'cv_live_c49cffb16d81c93c65e3458349643294ada76c645b16e40c';
-
-    const res = await fetch(gatewayUrl + '/api/v1/messages/send', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + apiKey,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        account_index: 3,
-        to: dalightPhone,
-        message: alertText,
-        mode: 'sync',
-        kind: 'manual_direct'
-      })
-    });
-
-    const data = await res.json().catch(() => ({}));
-    return { success: res.ok, data, alertText };
-  } catch(err) {
-    console.warn("Failed to dispatch alert to DALIGHT number:", err.message);
-    return { success: false, error: err.message, alertText };
-  }
 }
 
 // --------------------------------------------
@@ -359,54 +896,136 @@ async function isAiAutoReplyEnabled() {
 }
 
 // --------------------------------------------
-// GESTIONNAIRE COMPLET DE MESSAGE ENTRANT
+// GESTIONNAIRE COMPLET DE MESSAGE ENTRANT WHATSAPP
 // --------------------------------------------
 async function handleIncomingWhatsAppMessage(senderPhone, messageText, options = {}) {
+  const cleanPhone = String(senderPhone || '').replace(/\D/g, '');
   const isEnabled = (options.autoreply !== undefined) ? Boolean(options.autoreply) : await isAiAutoReplyEnabled();
+  
   const isBooking = detectBookingIntent(messageText);
+  const isEscalation = detectEscalationIntent(messageText);
+  const isPricing = detectPricingInquiry(messageText);
 
-  let alertResult = null;
-  if (isBooking) {
-    const dalightNumber = options.dalightAlertPhone || "50947477221";
-    alertResult = await dispatchBookingAlertToDalight(senderPhone, messageText, dalightNumber);
+  const pdfConfig = await getConciergePdfConfig();
+  const allLeads = await getConciergeLeads();
+  const existingLead = allLeads.find(l => l.phone === cleanPhone);
+  const isBrandNew = !existingLead;
+
+  // Détermination du statut de la conversation pour le suivi admin & CRM
+  let leadStatus = 'ia_en_cours';
+  if (isEscalation) {
+    leadStatus = 'en_attente_responsable';
+  } else if (isBooking) {
+    leadStatus = 'reservation_en_cours';
+  } else if (isBrandNew) {
+    // Si le numéro n'a jamais été enregistré, il est automatiquement ajouté sous "Fenk Ekri"
+    leadStatus = 'fenk_ekri';
+  } else {
+    leadStatus = 'ia_en_cours';
   }
 
-  // Si l'IA est éteinte par l'administrateur, AUCUN message automatique n'est envoyé au client !
+  // Alerte instantanée au salon DALIGHT si intention de réservation OU demande de responsable OU nouveau contact (PUSH automatique)
+  let alertResult = null;
+  if (isBooking || isEscalation || (isBrandNew && options.pushOnNewContact !== false)) {
+    const dalightNumber = options.dalightAlertPhone || "50947477221";
+    let alertType = "NOUVO";
+    if (isEscalation) alertType = "RESPONSABLE";
+    else if (isBooking) alertType = "RÉSERVATION";
+    alertResult = await dispatchBookingAlertToDalight(cleanPhone, messageText, dalightNumber, alertType);
+  }
+
+  // Si l'IA est éteinte par l'administrateur
   if (!isEnabled) {
-    console.log(`[Concierge IA] Réponse automatique ÉTEINTE par l'administrateur pour ${senderPhone}.`);
+    console.log(`[Concierge IA] Réponse automatique ÉTEINTE par l'administrateur pour ${cleanPhone}.`);
+    
+    // On enregistre quand même le contact dans la liste d'attente admin !
+    await saveOrUpdateConciergeLead({
+      phone: cleanPhone,
+      message: messageText,
+      reply: null,
+      status: 'en_attente_responsable',
+      intent: isBooking ? 'reservation' : (isEscalation ? 'escalation' : 'question')
+    });
+
     return {
       reply: null,
       isBookingIntent: isBooking,
-      alertSent: isBooking && (alertResult?.success || false),
+      isEscalation: isEscalation,
+      alertSent: (isBooking || isEscalation) && (alertResult?.success || false),
       alertDetails: alertResult,
-      aiDisabled: true
+      aiDisabled: true,
+      pdfAttachment: null
     };
   }
 
-  let reply = await generateGeminiConciergeResponse(senderPhone, messageText, options.geminiApiKey || null);
+  // Génération de la réponse IA
+  let reply = await generateGeminiConciergeResponse(cleanPhone, messageText, options.geminiApiKey || null);
 
-  if (isBooking) {
-    reply += "\n\nInformation : Notre responsable a également reçu votre demande en direct et peut prendre le relais ici même d'un instant à l'autre.";
+  // Vérifier si la réponse générée indique un transfert au responsable
+  if (reply.toLowerCase().includes('patienter un court instant') || reply.toLowerCase().includes('notre responsable qui va prendre le relais') || reply.toLowerCase().includes('pran yon ti pasyans')) {
+    leadStatus = 'en_attente_responsable';
+    if (!alertResult) {
+      const dalightNumber = options.dalightAlertPhone || "50947477221";
+      alertResult = await dispatchBookingAlertToDalight(cleanPhone, messageText, dalightNumber, "RESPONSABLE");
+    }
   }
+
+  // Préparation de la pièce jointe PDF si demandée
+  let pdfAttachment = null;
+  if (isPricing && pdfConfig && pdfConfig.auto_send_on_pricing !== false) {
+    if (pdfConfig.pdf_base64) {
+      pdfAttachment = {
+        pdf_base64: pdfConfig.pdf_base64,
+        pdf_file_name: pdfConfig.file_name || 'DALIGHT_Grille_Tarifaire_Services.pdf'
+      };
+    } else if (pdfConfig.pdf_url) {
+      pdfAttachment = {
+        pdf_url: pdfConfig.pdf_url,
+        pdf_file_name: pdfConfig.file_name || 'DALIGHT_Grille_Tarifaire_Services.pdf'
+      };
+    }
+  }
+
+  // Enregistrement / Mise à jour du Lead dans Supabase
+  await saveOrUpdateConciergeLead({
+    phone: cleanPhone,
+    message: messageText,
+    reply: reply,
+    status: leadStatus,
+    intent: isBooking ? 'reservation' : (isEscalation ? 'escalation' : (isPricing ? 'pricing' : 'general'))
+  });
 
   return {
     reply,
     isBookingIntent: isBooking,
-    alertSent: isBooking && (alertResult?.success || false),
+    isEscalation: isEscalation,
+    alertSent: (isBooking || isEscalation) && (alertResult?.success || false),
     alertDetails: alertResult,
-    aiDisabled: false
+    aiDisabled: false,
+    pdfAttachment: pdfAttachment,
+    status: leadStatus
   };
 }
 
 if (typeof module !== 'undefined') {
   module.exports = {
     DALIGHT_KNOWLEDGE_BASE,
+    formatForWhatsApp,
+    generateVCardString,
+    generateMultiContactVcf,
+    sendVcfContactListToDalight,
     getLiveServices,
+    getConciergePdfConfig,
+    getConciergeLeads,
+    saveOrUpdateConciergeLead,
     buildSystemPrompt,
     generateGeminiConciergeResponse,
     generateSmartLocalResponse,
     detectBookingIntent,
+    detectEscalationIntent,
+    detectPricingInquiry,
     dispatchBookingAlertToDalight,
+    pushBroadcastToList,
     isAiAutoReplyEnabled,
     handleIncomingWhatsAppMessage
   };

@@ -39,7 +39,7 @@ const CVISUAL_BASE_URL = process.env.CVISUAL_WA_BASE_URL || 'https://cvisual-wha
 const CVISUAL_API_KEY = process.env.CVISUAL_WA_API_KEY || 'cv_live_c49cffb16d81c93c65e3458349643294ada76c645b16e40c';
 const CVISUAL_ACCOUNT_INDEX = Number(process.env.CVISUAL_WA_ACCOUNT_INDEX) || 3;
 
-const FAST_LANE_KINDS = new Set(['receipt', 'welcome', 'otp', 'test', 'manual_direct']);
+const FAST_LANE_KINDS = new Set(['receipt', 'welcome', 'otp', 'test', 'manual_direct', 'concierge_reply']);
 const SLOW_LANE_KINDS = new Set(['reminder', 'reminder_7d', 'reminder_2d', 'marketing', 'manual']);
 const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB
 

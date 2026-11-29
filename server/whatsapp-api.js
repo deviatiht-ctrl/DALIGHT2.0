@@ -154,18 +154,99 @@ async function handleWhatsAppRequest(req, res) {
       if (body.dispatch_reply !== false && phone && result.reply && !result.aiDisabled) {
         let cleanTo = String(phone).replace(/\D/g, '');
         if (cleanTo.length === 8) cleanTo = '509' + cleanTo;
-        await defaultClient.sendMessage({
+        const msgOptions = {
           to: cleanTo,
           message: result.reply,
           kind: 'concierge_reply',
           mode: 'sync'
-        }).catch(err => console.warn('Auto-reply dispatch notice:', err.message));
+        };
+
+        if (result.pdfAttachment && result.pdfAttachment.pdf_base64) {
+          msgOptions.pdf_base64 = result.pdfAttachment.pdf_base64;
+          msgOptions.pdf_file_name = result.pdfAttachment.pdf_file_name || 'DALIGHT_Grille_Tarifaire_Services.pdf';
+        }
+
+        await defaultClient.sendMessage(msgOptions).catch(err => console.warn('Auto-reply dispatch notice:', err.message));
       }
 
       return sendJson(200, {
         ok: true,
         ...result
       });
+    }
+
+    // 9. GET /api/whatsapp/leads (list recent leads & conversations)
+    if (pathname === '/api/whatsapp/leads' && method === 'GET') {
+      const { getConciergeLeads } = require('../api/whatsapp-ai-concierge');
+      const leads = await getConciergeLeads();
+      return sendJson(200, { ok: true, leads });
+    }
+
+    // 10. POST /api/whatsapp/leads/update-status
+    if (pathname === '/api/whatsapp/leads/update-status' && method === 'POST') {
+      const body = await parseJsonBody(req);
+      const { phone, status } = body;
+      const { saveOrUpdateConciergeLead } = require('../api/whatsapp-ai-concierge');
+      await saveOrUpdateConciergeLead({ phone, status });
+      return sendJson(200, { ok: true, message: 'Statut mis à jour avec succès' });
+    }
+
+    // 11. GET /api/whatsapp/pdf-config
+    if (pathname === '/api/whatsapp/pdf-config' && method === 'GET') {
+      const { getConciergePdfConfig } = require('../api/whatsapp-ai-concierge');
+      const config = await getConciergePdfConfig();
+      return sendJson(200, { ok: true, config });
+    }
+
+    // 12. POST /api/whatsapp/send-contact-list (send multi-contact vcf directly to DALIGHT WhatsApp phone)
+    if (pathname === '/api/whatsapp/send-contact-list' && method === 'POST') {
+      const body = await parseJsonBody(req);
+      const listType = body.list_type || 'all';
+      const targetPhone = body.target_phone || '50947477221';
+      const { sendVcfContactListToDalight } = require('../api/whatsapp-ai-concierge');
+      const result = await sendVcfContactListToDalight(listType, targetPhone);
+      return sendJson(200, { ok: result.success, ...result });
+    }
+
+    // 13. GET /api/whatsapp/export-vcf (download multi-contact vcf file)
+    if (pathname === '/api/whatsapp/export-vcf' && method === 'GET') {
+      const listType = url.searchParams.get('list_type') || 'all';
+      const { getConciergeLeads, generateMultiContactVcf } = require('../api/whatsapp-ai-concierge');
+      const leads = await getConciergeLeads();
+      let filtered = leads;
+      let label = 'Tout_Kontak';
+      if (listType === 'reservation_en_cours') {
+        filtered = leads.filter(l => l.status === 'reservation_en_cours');
+        label = 'Rezèvasyon';
+      } else if (listType === 'en_attente_responsable') {
+        filtered = leads.filter(l => l.status === 'en_attente_responsable');
+        label = 'En_Attente';
+      } else if (listType === 'fenk_ekri') {
+        filtered = leads.filter(l => l.status === 'fenk_ekri');
+        label = 'Nouvo_Kliyan';
+      }
+
+      const vcfData = generateMultiContactVcf(filtered);
+      res.writeHead(200, {
+        'Content-Type': 'text/vcard; charset=utf-8',
+        'Content-Disposition': `attachment; filename="DALIGHT_${label}_${filtered.length}.vcf"`,
+        'Access-Control-Allow-Origin': '*'
+      });
+      return res.end(vcfData);
+    }
+
+    // 14. POST /api/whatsapp/push-broadcast (direct mass push to any list without phone manual work)
+    if (pathname === '/api/whatsapp/push-broadcast' && method === 'POST') {
+      const body = await parseJsonBody(req);
+      const { list_type = 'all', message, pdf_base64 = null, pdf_file_name = null } = body;
+      const { pushBroadcastToList } = require('../api/whatsapp-ai-concierge');
+      const result = await pushBroadcastToList(list_type, message, {
+        pdf_base64,
+        pdf_file_name,
+        mode: 'async',
+        kind: 'manual'
+      });
+      return sendJson(200, { ok: result.success, ...result });
     }
 
     // Unmatched API path
