@@ -1932,7 +1932,8 @@
           headers: {
             'Authorization': `Bearer ${API_KEY}`,
             'X-Admin-Key': ADMIN_SECRET
-          }
+          },
+          signal: AbortSignal.timeout(10000)
         });
 
         if (!res.ok) {
@@ -1977,22 +1978,23 @@
           }
           if (hudStatus) hudStatus.textContent = 'En attente de scan QR';
         } else {
-          // Disconnected or no QR URL: Auto-start session if not already running
+          // Disconnected or no QR URL: Auto-start session
           if (badge) badge.innerHTML = `<span class="badge" style="background:rgba(59,130,246,0.2);color:#60a5fa;font-weight:700;padding:0.4rem 0.9rem;border-radius:999px;">DÉMARRAGE...</span>`;
           if (connectedBox) connectedBox.style.display = 'none';
           if (qrBox) qrBox.style.display = 'block';
           if (qrImg) qrImg.style.display = 'none';
           if (qrLoading) qrLoading.style.display = 'flex';
+          if (qrLoadingText) qrLoadingText.textContent = 'Démarrage du socket WhatsApp... Génération du QR (2-3s)...';
 
           if (!hasAttemptedInitialStart && !isAutoResetting) {
             hasAttemptedInitialStart = true;
-            console.log('Kickstarting Baileys session automatically...');
-            if (qrLoadingText) qrLoadingText.textContent = 'Démarrage de la connexion WhatsApp... Génération du QR (2-3s)...';
-            triggerResetAndFetch();
-          } else if (isAutoResetting) {
-            if (qrLoadingText) qrLoadingText.textContent = 'Génération du code QR en cours sur la passerelle...';
-          } else {
-            if (qrLoadingText) qrLoadingText.textContent = 'Code QR en attente. Cliquez ci-dessous pour l\'afficher :';
+            console.log('Kickstarting Baileys socket via /start...');
+            fetch(`${GATEWAY_URL}/api/v1/accounts/3/start`, {
+              method: 'POST',
+              headers: { 'Authorization': `Bearer ${API_KEY}`, 'X-Admin-Key': ADMIN_SECRET }
+            }).then(() => {
+              setTimeout(() => fetchDalightAccountQr(true), 2500);
+            }).catch(() => {});
           }
         }
 
@@ -2000,11 +2002,12 @@
       } catch (err) {
         console.warn('Erreur QR fetch:', err);
         qrFetchFailCount++;
+        if (badge) badge.innerHTML = `<span class="badge" style="background:rgba(212,175,55,0.18);color:var(--admin-accent);font-weight:600;padding:0.4rem 0.9rem;border-radius:999px;">GÉNÉRATION QR...</span>`;
         if (qrFetchFailCount >= 3) {
           showRenderSuspendedAlert(true);
         }
         if (qrLoadingText) {
-          qrLoadingText.innerHTML = `<span style="color:#ef4444;font-weight:700;">Génération du code QR en cours...</span><br><span style="font-size:0.8rem;color:#555;">Peze bouton "Régénérer Nouveau Code QR" anba a si l pran tan.</span>`;
+          qrLoadingText.innerHTML = `<span style="color:var(--admin-accent);font-weight:700;">Génération du code QR WhatsApp en cours...</span><br><span style="font-size:0.8rem;color:#777;">Sèvè a ap prepare kòd QR la, tanpri tann 2 segonn oswa peze bouton anba a.</span>`;
         }
       }
     }
