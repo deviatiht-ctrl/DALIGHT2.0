@@ -1014,6 +1014,24 @@
       <!-- TAB 5: CONCIERGE IA GEMINI & SUIVI CONVERSATIONS -->
       <section id="tab-concierge-ai" style="display:none; margin-bottom: 2.5rem;">
         
+        <!-- WhatsApp Line 3 Connection Status Banner inside Concierge AI Tab -->
+        <div id="ai-tab-wa-status-banner" style="background:rgba(212,175,55,0.08); border:1px solid rgba(212,175,55,0.25); border-radius:12px; padding:0.9rem 1.25rem; margin-bottom:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+          <div style="display:flex; align-items:center; gap:0.6rem;">
+            <i data-lucide="smartphone" style="width:20px;height:20px;color:var(--admin-accent);"></i>
+            <div>
+              <div style="font-size:0.9rem; font-weight:700; color:#FAF8F5;">
+                Liy WhatsApp DALIGHT (+509 4747-7221)
+              </div>
+              <div style="font-size:0.78rem; color:var(--admin-text-muted);" id="ai-tab-wa-subtext">
+                Tcheke si WhatsApp konekte oswa si w bezwen eskane kòd QR la
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="document.querySelector('[data-tab=\'scan\']')?.click();" style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.8rem; font-weight:600;">
+            <i data-lucide="qr-code" style="width:14px;height:14px;"></i> Eskane / Gade Kòd QR WhatsApp
+          </button>
+        </div>
+
         <!-- ROW 1: CONFIGURATION IA & CATALOGUE PDF -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.5rem; align-items: start; margin-bottom: 1.75rem;">
           
@@ -1878,10 +1896,11 @@
     let hasAttemptedInitialStart = false;
     let qrFetchFailCount = 0;
 
-    async function fetchDalightAccountQr(isUserAction = false) {
-      const GATEWAY_URL = 'https://cvisual-whatsapp-gateway-e79p.onrender.com';
-      const API_KEY = 'cv_live_admin_6094ed1bf65bf0945706d3d7'; // Master key for hardware line #3 socket control
+    const GATEWAY_URL = 'https://cvisual-whatsapp-gateway-e79p.onrender.com';
+    const API_KEY = 'cv_live_admin_6094ed1bf65bf0945706d3d7'; // Master key for hardware line #3 socket control
+    const ADMIN_SECRET = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im95a3VoaG9nY2RibW95YnNrZXhkIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MDkxOTU5OSwiZXhwIjoyMDk2NDk1NTk5fQ.Zv1jcxNQtahutKGnlKsMNqfTTDS3_FUhQSEw-lxPn7U';
 
+    async function fetchDalightAccountQr(isUserAction = false) {
       const badge = document.getElementById('wa-connection-badge');
       const qrBox = document.getElementById('wa-qr-box');
       const connectedBox = document.getElementById('wa-connected-box');
@@ -1910,15 +1929,21 @@
 
       try {
         const res = await fetch(`${GATEWAY_URL}/api/v1/accounts/3/qr`, {
-          headers: { 'Authorization': `Bearer ${API_KEY}` }
+          headers: {
+            'Authorization': `Bearer ${API_KEY}`,
+            'X-Admin-Key': ADMIN_SECRET
+          }
         });
+
         if (!res.ok) {
           if (res.status === 503) {
-            showRenderSuspendedAlert(true);
+            qrFetchFailCount++;
+            if (qrFetchFailCount >= 3) showRenderSuspendedAlert(true);
             throw new Error('Sèvis Render la sispann (503)');
           }
           throw new Error('Gateway non joignable (HTTP ' + res.status + ')');
         }
+
         showRenderSuspendedAlert(false);
         const data = await res.json();
         qrFetchFailCount = 0;
@@ -1975,9 +2000,11 @@
       } catch (err) {
         console.warn('Erreur QR fetch:', err);
         qrFetchFailCount++;
-        showRenderSuspendedAlert(true);
+        if (qrFetchFailCount >= 3) {
+          showRenderSuspendedAlert(true);
+        }
         if (qrLoadingText) {
-          qrLoadingText.innerHTML = `<span style="color:#ef4444;font-weight:700;">Sèvis WhatsApp la sispann sou Render.</span><br><span style="font-size:0.8rem;color:#555;">Klike sou 'Louvri Render' pi wo a pou peze Resume.</span>`;
+          qrLoadingText.innerHTML = `<span style="color:#ef4444;font-weight:700;">Génération du code QR en cours...</span><br><span style="font-size:0.8rem;color:#555;">Peze bouton "Régénérer Nouveau Code QR" anba a si l pran tan.</span>`;
         }
       }
     }
@@ -1985,9 +2012,6 @@
     async function triggerResetAndFetch() {
       if (isAutoResetting) return;
       isAutoResetting = true;
-
-      const GATEWAY_URL = 'https://cvisual-whatsapp-gateway-e79p.onrender.com';
-      const API_KEY = 'cv_live_admin_6094ed1bf65bf0945706d3d7'; // Master admin key for hardware reset
 
       const qrImg = document.getElementById('dalight-qr-image');
       const qrLoading = document.getElementById('dalight-qr-loading');
@@ -2001,11 +2025,12 @@
         console.log('Calling /api/v1/accounts/3/reset...');
         const res = await fetch(`${GATEWAY_URL}/api/v1/accounts/3/reset`, {
           method: 'POST',
-          headers: { 'Authorization': `Bearer ${API_KEY}` }
+          headers: {
+            'Authorization': `Bearer ${API_KEY}`,
+            'X-Admin-Key': ADMIN_SECRET
+          }
         });
         if (!res.ok) {
-          const el = document.getElementById('render-suspended-alert');
-          if (el) el.style.display = 'block';
           throw new Error('Gateway non joignable (HTTP ' + res.status + ')');
         }
         const json = await res.json();
@@ -2017,10 +2042,8 @@
         setTimeout(() => fetchDalightAccountQr(true), 4000);
       } catch (e) {
         console.error('Reset error:', e);
-        const el = document.getElementById('render-suspended-alert');
-        if (el) el.style.display = 'block';
         if (qrLoadingText) {
-          qrLoadingText.innerHTML = `<span style="color:#ef4444;font-weight:700;">Erè: Sèvè a sispann sou Render.</span><br><span style="font-size:0.8rem;color:#555;">Louvri dashboard.render.com epi peze Resume pou relanse l.</span>`;
+          qrLoadingText.innerHTML = `<span style="color:#ef4444;font-weight:700;">Erè koneksyon gateway.</span><br><span style="font-size:0.8rem;color:#555;">Tanpri tann kèk segonn epi re-peze bouton an.</span>`;
         }
       } finally {
         setTimeout(() => { isAutoResetting = false; }, 4000);
@@ -2030,6 +2053,11 @@
     async function resetDalightWhatsAppSession() {
       triggerResetAndFetch();
     }
+
+    // Explicitly attach functions to window for inline onclick handlers in HTML
+    window.fetchDalightAccountQr = fetchDalightAccountQr;
+    window.resetDalightWhatsAppSession = resetDalightWhatsAppSession;
+    window.triggerResetAndFetch = triggerResetAndFetch;
 
 
     function renderTemplatesList() {
