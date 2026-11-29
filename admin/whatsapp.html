@@ -1053,6 +1053,27 @@
               </small>
             </div>
 
+            <div class="form-group" style="margin-bottom:1.15rem;">
+              <label style="font-size:0.82rem; font-weight:600; color:#FAF8F5; display:block; margin-bottom:0.4rem;">
+                🗣️ Langue des réponses de l'IA (Lang repons yo) :
+              </label>
+              <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:0.5rem;">
+                <button type="button" class="btn btn-sm lang-choice-btn" id="lang-btn-auto" onclick="setConciergeLanguage('auto', true)" style="font-size:0.78rem; padding:0.5rem 0.4rem; text-align:center; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.06); color:#FAF8F5; border-radius:8px; line-height:1.25;">
+                  🌐 Otomatik<br><span style="font-size:0.68rem; color:var(--admin-text-muted);">Adapte ak kliyan</span>
+                </button>
+                <button type="button" class="btn btn-sm lang-choice-btn" id="lang-btn-ht" onclick="setConciergeLanguage('ht', true)" style="font-size:0.78rem; padding:0.5rem 0.4rem; text-align:center; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.06); color:#FAF8F5; border-radius:8px; line-height:1.25;">
+                  🇭🇹 Kreyòl sèlman<br><span style="font-size:0.68rem; color:var(--admin-text-muted);">100% Kreyòl</span>
+                </button>
+                <button type="button" class="btn btn-sm lang-choice-btn" id="lang-btn-fr" onclick="setConciergeLanguage('fr', true)" style="font-size:0.78rem; padding:0.5rem 0.4rem; text-align:center; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.06); color:#FAF8F5; border-radius:8px; line-height:1.25;">
+                  🇫🇷 Français seul<br><span style="font-size:0.68rem; color:var(--admin-text-muted);">100% Français</span>
+                </button>
+              </div>
+              <input type="hidden" id="ai-language-preference" value="auto">
+              <small style="color:var(--admin-text-muted); font-size:0.73rem; display:block; margin-top:0.35rem;">
+                Chwazi si w vle IA a toujou reponn an Kreyòl, an Franse, oswa si l dwe adapte selon jan kliyan an ekri.
+              </small>
+            </div>
+
             <div class="form-group" style="margin-bottom:1.25rem;">
               <label class="toggle-switch" style="display:flex; align-items:center; gap:0.75rem; cursor:pointer;">
                 <input type="checkbox" id="ai-autoreply-toggle" checked>
@@ -2283,6 +2304,47 @@
       }
     };
 
+    function setConciergeLanguage(lang = 'auto', shouldToast = false) {
+      const hiddenInput = document.getElementById('ai-language-preference');
+      if (hiddenInput) hiddenInput.value = lang;
+
+      const btnAuto = document.getElementById('lang-btn-auto');
+      const btnHt = document.getElementById('lang-btn-ht');
+      const btnFr = document.getElementById('lang-btn-fr');
+
+      [btnAuto, btnHt, btnFr].forEach(b => {
+        if (b) {
+          b.style.borderColor = 'rgba(255,255,255,0.15)';
+          b.style.background = 'rgba(255,255,255,0.06)';
+          b.style.color = '#FAF8F5';
+        }
+      });
+
+      if (lang === 'ht' && btnHt) {
+        btnHt.style.borderColor = '#10b981';
+        btnHt.style.background = 'rgba(16,185,129,0.25)';
+        btnHt.style.color = '#6ee7b7';
+      } else if (lang === 'fr' && btnFr) {
+        btnFr.style.borderColor = 'var(--admin-accent)';
+        btnFr.style.background = 'rgba(212,175,55,0.25)';
+        btnFr.style.color = '#fde047';
+      } else if (btnAuto) {
+        btnAuto.style.borderColor = '#60a5fa';
+        btnAuto.style.background = 'rgba(96,165,250,0.25)';
+        btnAuto.style.color = '#93c5fd';
+      }
+
+      if (shouldToast && window.adminCore?.showToast) {
+        const labels = {
+          ht: '🇭🇹 IA a pral reponn an Kreyòl sèlman. (Klike Enregistrer pou valide)',
+          fr: '🇫🇷 IA a pral reponn an Français sèlman. (Klike Enregistrer pou valide)',
+          auto: '🌐 IA a pral adapte otomatikman selon lang kliyan an.'
+        };
+        window.adminCore.showToast(labels[lang] || 'Lang chanje', 'info');
+      }
+    }
+    window.setConciergeLanguage = setConciergeLanguage;
+
     async function loadGeminiConfig() {
       try {
         const sb = window.supabaseClient || window.dalightAdminSupabase;
@@ -2298,18 +2360,24 @@
           }
           const isEnabled = (val.autoreply !== undefined) ? Boolean(val.autoreply) : (val.enabled !== undefined ? Boolean(val.enabled) : true);
           updateAiUiState(isEnabled);
+
+          const lang = val.language || 'auto';
+          setConciergeLanguage(lang, false);
         } else {
           updateAiUiState(true);
+          setConciergeLanguage('auto', false);
         }
       } catch(e) {
         console.warn("Could not load gemini config:", e);
         updateAiUiState(true);
+        setConciergeLanguage('auto', false);
       }
     }
 
     async function saveGeminiConfig() {
       const apiKey = document.getElementById('gemini-api-key-input').value.trim();
       const autoreply = document.getElementById('ai-autoreply-toggle').checked;
+      const lang = document.getElementById('ai-language-preference')?.value || 'auto';
       const btn = document.getElementById('btn-save-gemini');
 
       btn.disabled = true;
@@ -2321,12 +2389,25 @@
           await sb.from('settings').upsert({
             id: 'gemini_config',
             key: 'gemini_config',
-            value: { api_key: apiKey, autoreply: autoreply },
+            value: {
+              api_key: apiKey,
+              autoreply: autoreply,
+              enabled: autoreply,
+              language: lang,
+              model: 'gemini-3-flash-preview'
+            },
             updated_at: new Date().toISOString()
           }, { onConflict: 'id' });
         }
-        alert('Configuration Gemini enregistrée avec succès !');
+        alert('Konfigirasyon Gemini anrejistre avèk siksè !');
       } catch(e) {
+        alert('Erreur: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="save"></i> Enregistrer la configuration';
+        if (window.lucide) lucide.createIcons();
+      }
+    }
         alert('Erreur: ' + e.message);
       } finally {
         btn.disabled = false;
@@ -2865,20 +2946,39 @@
         const isMorning = haitiHour >= 5 && haitiHour < 12;
         const greetingGuide = isMorning ? "Bonjou (créole) / Bonjour (français)" : "Bonswa (créole) / Bonsoir (français)";
 
+        const langChoice = document.getElementById('ai-language-preference')?.value || 'auto';
+        let langInstruction = '';
+        if (langChoice === 'ht') {
+          langInstruction = "RÈGLE LINGUISTIQUE STRICTE : Tu dois répondre EXCLUSIVEMENT en Créole Haïtien (Kreyòl).";
+        } else if (langChoice === 'fr') {
+          langInstruction = "RÈGLE LINGUISTIQUE STRICTE : Tu dois répondre EXCLUSIVEMENT en Français.";
+        } else {
+          langInstruction = "RÈGLE LINGUISTIQUE : Adapte-toi à la langue du client (Créole ou Français).";
+        }
+
         const systemPrompt = `Tu es le Concierge d'accueil officiel et attentionné de 'DALIGHT' sur WhatsApp (ne donne AUCUN prénom comme Florence, tu représentes directement la maison DALIGHT).
 Sanctuaire de bien-être, Head Spa et Massages à Delmas 65, Rue Durandisse #10, Port-au-Prince, Haïti.
 HORAIRES : TOUS LES JOURS (7j/7) de 07h00 à 17h00.
 TÉLÉPHONE / MONCASH / NATCASH : +509 4747-7221.
 SALUTATION SELON L'HEURE LOCALE EN HAÏTI : Actuellement c'est le ${isMorning ? 'matin' : 'soir/après-midi'}. Utilise impérativement : ${greetingGuide}. Ne confonds jamais bonjour et bonsoir !
 
+${langInstruction}
+
 SERVICES & PRIX EN DIRECT DU SITE (AVEC DESCRIPTIONS) :
 ${servicesMenu}
 
-DIRECTIVES :
-1. TON 100% HUMAIN, CHALEUREUX ET ÉLÉGANT : Prends le temps d'accueillir et de détailler les soins avec bienveillance. Ne sois jamais sec ni télégraphique.
-2. EN CAS DE DEMANDE DE TARIFS : Donne les prix mais DÉCRIS ÉGALEMENT CE QUI EST INCLUS DANS LE SOIN !
-3. EN CAS DE QUESTION INCONNUE, COMPLEXE OU HORS-SUJET : Ne jamais inventer. Dis poliment : "Je vous remercie pour votre question ! Afin de vous donner l'information la plus exacte, je vous prie de patienter un instant : je transmets immédiatement votre message à notre responsable qui va prendre le relais et vous répondre directement ici même."
-4. FORMATAGE WHATSAPP : Gras avec une seule étoile (*gras*), JAMAIS de double étoile (**). Zéro markdown robotique.`;
+DIRECTIVES DE LOGIQUE ET ROUTAGE DES SOINS :
+1. SI LE CLIENT PARLE DE MASSAGE ("masaj", "massage", "detant kò") :
+   -> Réponds UNIQUEMENT sur les MASSAGES (Silver 10 000 HTG, Golden 12 000 HTG, Diamond 15 000 HTG) ! Ne parle SURTOUT PAS de Head Spa !
+2. SI LE CLIENT PARLE DE HEAD SPA ("head spa", "cheve", "tèt", "locks") :
+   -> Réponds UNIQUEMENT sur le HEAD SPA JAPONAIS (Silver 5 000 HTG, Golden 7 000 HTG, Diamond 10 000 HTG, Locks 6 000 HTG) !
+3. SI LE CLIENT PARLE DE COMBOS ("combo") :
+   -> Réponds UNIQUEMENT sur les COMBOS (Combo 1 à 12 000 HTG, Combo 2 à 12 000 HTG, Combo 3 à 15 000 HTG) !
+4. SI LE CLIENT POSE UNE QUESTION GÉNÉRALE ("ki sèvis nou genyen ?", "quels sont vos soins ?") :
+   -> Donne un aperçu concis des 3 univers (Head Spa dès 5 000 HTG, Massages dès 10 000 HTG, Combos dès 12 000 HTG).
+5. TON 100% HUMAIN, CHALEUREUX ET ÉLÉGANT : Prends le temps d'accueillir et de détailler les soins avec bienveillance.
+6. EN CAS DE QUESTION INCONNUE OU COMPLEXE : Dis poliment de patienter, le responsable va prendre le relais.
+7. FORMATAGE WHATSAPP : Gras avec une seule étoile (*gras*), JAMAIS de double étoile (**).`;
 
         const apiKey = document.getElementById('gemini-api-key-input').value.trim() || window._dalightGeminiKey || '';
         let aiReply = "";
