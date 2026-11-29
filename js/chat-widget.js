@@ -11,17 +11,19 @@ let currentReservationId = null;
 let isInitialized = false;
 
 const DALIGHT_INFO = {
-  address: "Delmas 65, Rue Durandisse #10, Port-au-Prince, Haïti",
+  address: "Delmas 65, Rue Faustin Premier / Rue Durandisse #10, Port-au-Prince, Haïti",
   phone: "+509 4747-7221",
   whatsappUrl: "https://wa.me/50947477221?text=Bonjour%20DALIGHT%2C%20je%20souhaite%20des%20renseignements%20sur%20vos%20soins",
-  hours: "Du Mardi au Dimanche, de 7h00 à 17h00 (Fermé le Lundi)",
+  hours: "Tous les jours (Lundi au Dimanche, 7j/7) de 07h00 à 17h00",
   services: [
-    { name: "Head Spa Japonais Signature", price: "5 000 HTG", duration: "60 min" },
-    { name: "Massage Thérapeutique & Relaxant", price: "10 000 HTG", duration: "75 min" },
-    { name: "Wood Therapy Sculptante & Détox", price: "5 000 HTG", duration: "90 min" },
-    { name: "Thérapie Crânienne & Éclat Visage", price: "2 000 HTG", duration: "60 min" },
-    { name: "Abonnement Silver Package (4 séances/mois)", price: "15 830 HTG", duration: "Mensuel" },
-    { name: "Abonnement Golden Luxury (4 séances/mois)", price: "21 240 HTG", duration: "Mensuel" }
+    { name: "Silver Package Head Spa", price: "5 000 HTG (Duo : 9 000 HTG)", duration: "60 min", desc: "Analyse cuir chevelu, hydrothérapie japonaise, massage tête & nuque, coiffure protectrice, thé/café offert." },
+    { name: "Golden Head Spa", price: "7 000 HTG (Duo : 12 000 HTG)", duration: "60 min", desc: "Analyse cuir chevelu, masque capillaire traitant, grand massage corps entier, coiffure, vin/thé/café." },
+    { name: "Diamond Head Spa", price: "10 000 HTG", duration: "60 min", desc: "Soin suprême, masque réparateur luxe, grand massage relaxant corps entier, coiffure au choix, vin fin/thé/café." },
+    { name: "Silver Head Spa Dreadlocks", price: "6 000 HTG (Duo : 10 000 HTG)", duration: "60 min", desc: "Soin purifiant spécifique locks, massage apaisant crâne/nuque, séchage professionnel soigné." },
+    { name: "Massage relaxant Silver", price: "10 000 HTG (Duo : 15 000 HTG)", duration: "45 min", desc: "Bain moussant chaud, thé/café délicat, grand massage relaxant complet du corps." },
+    { name: "Massage relaxant Golden", price: "12 000 HTG (Duo : 20 000 HTG)", duration: "45 min", desc: "Bain moussant parfumé, verre de vin, plateau charcuterie gourmand, massage complet corps." },
+    { name: "Massage relaxant Diamond", price: "15 000 HTG (Duo : 25 000 HTG)", duration: "45 min", desc: "Gâteau célébration, bain moussant luxe, vin/champagne, plateau charcuterie, grand massage." },
+    { name: "Wood Thérapie Sculptante", price: "5 000 HTG", duration: "60 min", desc: "Sculpture corporelle aux instruments en bois précieux pour drainer et tonifier la silhouette." }
   ]
 };
 
@@ -224,11 +226,11 @@ function handleSuggestionClick(action) {
     case 'services':
       addUserMessage("Quels sont vos soins et tarifs ?");
       setTimeout(() => {
-        let resp = "✨ <strong>Voici nos soins signature les plus prisés :</strong><br><br>";
+        let resp = "✨ <strong>Voici la carte détaillée de nos rituels chez DALIGHT :</strong><br><br>";
         DALIGHT_INFO.services.forEach(s => {
-          resp += `• <strong>${s.name}</strong> (${s.duration}) : ${s.price}<br>`;
+          resp += `• <strong>${s.name}</strong> (${s.duration}) — <strong>${s.price}</strong><br><small style="color:var(--admin-text-muted,#bbb);display:block;margin-bottom:0.4rem;">Inclus : ${s.desc}</small>`;
         });
-        resp += `<br><a href="./services.html" class="spa-pill-btn" style="display:inline-block;padding:.45rem 1.1rem;font-size:.78rem;margin-top:.4rem;text-decoration:none;">Explorer Tous les Soins →</a>`;
+        resp += `<br><a href="./pages/reservation-v2.html" class="spa-pill-btn" style="display:inline-block;padding:.45rem 1.1rem;font-size:.78rem;margin-top:.4rem;text-decoration:none;">Réserver en Ligne →</a>`;
         addAssistantMessage(resp, false);
       }, 400);
       break;
@@ -284,11 +286,16 @@ function handleUserSend() {
 function respondToQuery(query) {
   const q = query.toLowerCase();
 
-  if (q.includes('prix') || q.includes('tarif') || q.includes('combien') || q.includes('koban') || q.includes('pri')) {
-    let resp = "Nos soins de détente Head Spa débutent à partir de <strong>5 000 HTG</strong>, les massages à <strong>10 000 HTG</strong>, et la Wood Therapy à <strong>5 000 HTG</strong>.<br><br><a href='./services.html' style='color:var(--spa-taupe-rose);text-decoration:underline;'>Consulter tous les tarifs officiels →</a>";
+  if (q.includes('prix') || q.includes('tarif') || q.includes('combien') || q.includes('koban') || q.includes('pri') || q.includes('head spa') || q.includes('massage')) {
+    let resp = "✨ <strong>Voici le détail de nos rituels chez DALIGHT :</strong><br><br>";
+    DALIGHT_INFO.services.forEach(s => {
+      resp += `• <strong>${s.name}</strong> (${s.duration}) — <strong>${s.price}</strong><br><small style="color:var(--admin-text-muted,#bbb);display:block;margin-bottom:0.4rem;">Inclus : ${s.desc}</small>`;
+    });
+    resp += "<br>🎥 <strong>Option Vidéo Souvenir 4K :</strong> +500 HTG (réseaux sociaux) ou +1 000 HTG (usage privé exclusif WhatsApp).<br><br>";
+    resp += "<a href='./pages/reservation-v2.html' class='spa-pill-btn' style='display:inline-block;padding:.45rem 1.1rem;font-size:.78rem;text-decoration:none;'>Réserver en Ligne →</a>";
     addAssistantMessage(resp, true);
-  } else if (q.includes('rendez-vous') || q.includes('reserver') || q.includes('rezève') || q.includes('booking') || q.includes('dispo')) {
-    let resp = "Vous pouvez réserver en ligne 24h/24 en choisissant votre soin et créneau horaire :<br><br><a href='./services.html' class='spa-pill-btn' style='display:inline-block;padding:.4rem 1rem;font-size:.78rem;text-decoration:none;'>Prendre Rendez-vous Maintenant →</a>";
+  } else if (q.includes('rendez-vous') || q.includes('reserver') || q.includes('rezève') || q.includes('booking') || q.includes('dispo') || q.includes('randevou')) {
+    let resp = "📅 <strong>Prendre rendez-vous chez DALIGHT est très simple :</strong><br><br>1. Choisissez votre rituel de soin dans notre catalogue.<br>2. Sélectionnez votre date et heure idéale (ouvert 7j/7 de 7h à 17h).<br>3. Bloquez votre créneau avec un acompte de 50% par MonCash ou NatCash au <strong>+509 4747-7221</strong>.<br><br><a href='./pages/reservation-v2.html' class='spa-pill-btn' style='display:inline-block;padding:.4rem 1rem;font-size:.78rem;text-decoration:none;'>Prendre Rendez-vous Maintenant →</a>";
     addAssistantMessage(resp, false);
   } else if (q.includes('adresse') || q.includes('kote') || q.includes('delmas') || q.includes('lieu') || q.includes('localisation')) {
     let resp = `Notre espace est situé à :<br><strong>${DALIGHT_INFO.address}</strong>.<br>Parking sécurisé sur place. 🌿`;
