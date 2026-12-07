@@ -38,6 +38,7 @@
       text-align: center;
       margin-bottom: 2.8rem;
     }
+    h1.inf-title,
     .inf-title {
       font-family: 'Cormorant Garamond', serif;
       font-size: 2.8rem;
@@ -99,6 +100,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
       margin-bottom: 1.4rem;
       border-bottom: 1px solid rgba(212, 175, 55, 0.18);
       padding-bottom: 1rem;
@@ -288,6 +291,7 @@
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
+      text-align: center;
       background: linear-gradient(135deg, #d4af37, #b8941f);
       color: #121B12;
       font-weight: 700;
@@ -298,6 +302,10 @@
       cursor: pointer;
       transition: all 0.2s ease;
       box-shadow: 0 6px 20px rgba(212, 175, 55, 0.35);
+    }
+    .btn-gold i,
+    .btn-gold svg {
+      flex-shrink: 0;
     }
     .btn-gold:hover {
       transform: translateY(-2px);
@@ -353,190 +361,6 @@
       from { transform: translateY(20px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
-  </style>
-      border-radius: 14px;
-      padding: 1.4rem;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-    .inf-stat-box:hover {
-      transform: translateY(-2px);
-      border-color: rgba(201, 162, 39, 0.5);
-    }
-    .inf-stat-box.highlight {
-      background: linear-gradient(135deg, rgba(201, 162, 39, 0.2), rgba(22, 41, 30, 0.95));
-      border: 1px solid var(--spa-gold, #c9a227);
-      box-shadow: 0 8px 25px rgba(201, 162, 39, 0.15);
-    }
-    .inf-stat-icon {
-      position: absolute;
-      right: 1.25rem;
-      top: 1.25rem;
-      color: rgba(201, 162, 39, 0.3);
-      width: 28px;
-      height: 28px;
-    }
-    .inf-stat-box.highlight .inf-stat-icon {
-      color: var(--spa-gold, #c9a227);
-    }
-    .inf-stat-val {
-      font-size: 1.75rem;
-      font-weight: 700;
-      color: #fff;
-      margin-top: 0.4rem;
-      letter-spacing: -0.01em;
-    }
-    .inf-stat-box.highlight .inf-stat-val {
-      color: var(--spa-gold, #c9a227);
-    }
-    .inf-stat-lbl {
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: rgba(245, 245, 240, 0.65);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    /* Codes list */
-    .inf-code-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1rem;
-      border-radius: 10px;
-      background: rgba(15, 29, 21, 0.6);
-      border: 1px solid rgba(201, 162, 39, 0.2);
-      margin-bottom: 0.75rem;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-    }
-    .inf-code-tag {
-      font-family: monospace;
-      font-weight: 800;
-      font-size: 1.15rem;
-      color: var(--spa-gold, #c9a227);
-      letter-spacing: 0.08em;
-      padding: 0.3rem 0.75rem;
-      border-radius: 6px;
-      background: rgba(201, 162, 39, 0.12);
-      border: 1px solid rgba(201, 162, 39, 0.3);
-    }
-
-    /* Form controls */
-    .inf-form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
-      margin-bottom: 1.25rem;
-    }
-    .inf-form-group label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: rgba(245, 245, 240, 0.8);
-      margin-bottom: 0.4rem;
-    }
-    .inf-input {
-      width: 100%;
-      padding: 0.75rem 0.9rem;
-      border-radius: 10px;
-      border: 1px solid rgba(201, 162, 39, 0.3);
-      background: rgba(15, 29, 21, 0.8);
-      color: #fff;
-      font-size: 0.9rem;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .inf-input:focus {
-      outline: none;
-      border-color: var(--spa-gold, #c9a227);
-      box-shadow: 0 0 10px rgba(201, 162, 39, 0.25);
-    }
-
-    /* Luxury Table */
-    .inf-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-    .inf-table th {
-      text-align: left;
-      padding: 0.75rem 0.9rem;
-      border-bottom: 1px solid rgba(201, 162, 39, 0.25);
-      color: var(--spa-gold, #c9a227);
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      font-weight: 600;
-    }
-    .inf-table td {
-      padding: 0.85rem 0.9rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      color: rgba(245, 245, 240, 0.85);
-    }
-    .inf-table tr:hover td {
-      background: rgba(201, 162, 39, 0.04);
-    }
-
-    /* Status Pills */
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.25rem 0.75rem;
-      border-radius: 20px;
-      font-size: 0.74rem;
-      font-weight: 700;
-    }
-    .pill-pending { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
-    .pill-approved { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
-    .pill-paid { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }
-    .pill-rejected { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-
-    .btn-gold {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      background: linear-gradient(135deg, #c9a227, #e2c974);
-      color: #0f1d15;
-      font-weight: 700;
-      font-size: 0.92rem;
-      padding: 0.8rem 1.6rem;
-      border-radius: 10px;
-      border: none;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      box-shadow: 0 6px 18px rgba(201, 162, 39, 0.3);
-    }
-    .btn-gold:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 25px rgba(201, 162, 39, 0.45);
-    }
-    .btn-gold:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .btn-outline-gold {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.45rem 0.9rem;
-      border-radius: 8px;
-      border: 1px solid rgba(201, 162, 39, 0.4);
-      background: rgba(201, 162, 39, 0.1);
-      color: var(--spa-gold, #c9a227);
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .btn-outline-gold:hover {
-      background: var(--spa-gold, #c9a227);
-      color: #0f1d15;
-    }
 
     #inf-msg {
       padding: 0.75rem 1rem;
@@ -547,6 +371,54 @@
     }
     #inf-msg.success { background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.4); color: #4ade80; display: block; }
     #inf-msg.error { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171; display: block; }
+
+    @media (max-width: 640px) {
+      .inf-shell {
+        padding: 1.5rem 0.9rem 3.5rem;
+      }
+      .inf-header {
+        margin-bottom: 1.75rem;
+      }
+      h1.inf-title,
+      .inf-title {
+        font-size: 2rem;
+        line-height: 1.18;
+      }
+      .inf-subtitle {
+        font-size: 0.92rem;
+      }
+      .inf-card {
+        padding: 1.35rem 1.1rem;
+        border-radius: 16px;
+        margin-bottom: 1.35rem;
+      }
+      .inf-card-title {
+        font-size: 1.3rem;
+      }
+      .inf-stat-box {
+        padding: 1.15rem;
+      }
+      .inf-stat-val {
+        font-size: 1.55rem;
+      }
+      .btn-gold {
+        width: 100%;
+        padding: 0.8rem 1.25rem;
+        font-size: 0.9rem;
+      }
+      .inf-table th,
+      .inf-table td {
+        padding: 0.7rem 0.75rem;
+        font-size: 0.82rem;
+        white-space: nowrap;
+      }
+      .inf-toast {
+        left: 1rem;
+        right: 1rem;
+        bottom: 1rem;
+        max-width: calc(100vw - 2rem);
+      }
+    }
   </style>
 </head>
 <body data-page="influencer">
