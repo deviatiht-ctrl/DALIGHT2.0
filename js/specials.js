@@ -99,13 +99,11 @@ async function loadSpecials() {
   const grid = document.getElementById('specials-frontend-grid');
   if (!grid) return;
 
-  // Render initial fallback specials immediately so user never sees empty box
-  renderSpecialsGrid();
-
   try {
     const supabase = await getSupabaseClient();
     if (!supabase) {
       console.warn('Using fallback specials (Supabase not available yet)');
+      renderSpecialsGrid();
       return;
     }
 
@@ -117,15 +115,15 @@ async function loadSpecials() {
 
     if (error) {
       console.warn('Could not query dl_specials_with_services, keeping fallbacks:', error.message);
+      renderSpecialsGrid();
       return;
     }
 
-    if (data && data.length > 0) {
-      allSpecials = data;
-      renderSpecialsGrid();
-    }
+    allSpecials = data || [];
+    renderSpecialsGrid();
   } catch (err) {
     console.error('Error loading specials from Supabase:', err);
+    renderSpecialsGrid();
   }
 }
 
@@ -134,11 +132,14 @@ function renderSpecialsGrid() {
   if (!grid) return;
 
   const wrapper = document.getElementById('specials-wrapper');
-  if (wrapper) wrapper.style.display = 'block';
 
   if (!allSpecials || allSpecials.length === 0) {
-    allSpecials = [...FALLBACK_SPECIALS];
+    if (wrapper) wrapper.style.display = 'none';
+    grid.innerHTML = '';
+    return;
   }
+
+  if (wrapper) wrapper.style.display = 'block';
 
   grid.innerHTML = allSpecials.map(s => {
     // Calcule max reduction pou afiche sou card
